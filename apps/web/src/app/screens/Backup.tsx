@@ -20,9 +20,9 @@ export function Backup() {
     <OnboardingCard step="Step 2 of 3">
       <CardTitle>Write down your 24 words</CardTitle>
       <CardBody danger>Anyone with these words can take your money. Never share them.</CardBody>
-      <div className="flex w-full flex-wrap gap-2">
+      <div className="grid w-full grid-cols-3 gap-2">
         {words.map((_, i) => (
-          <div key={i} className="w-[108px] rounded-[10px] bg-foam py-2.5 pl-3 text-[12px] text-deep">
+          <div key={i} className="rounded-[10px] bg-foam px-3 py-2.5 text-center text-[12px] text-deep">
             {i + 1} &nbsp;••••••
           </div>
         ))}

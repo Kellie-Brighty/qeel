@@ -23,7 +23,9 @@ export function Home() {
           <div className="flex flex-col">
             <ListRow title="BNB" sub="BNB Smart Chain" value="$214.60" />
             <ListRow title="HYPE" sub="Elysium" value="$168.20" />
-            <ListRow title="USDT" sub="BNB Smart Chain" value="$100.00" />
+            <button type="button" className="text-left" onClick={() => navigate('/app/assets/usdt')}>
+              <ListRow title="USDT" sub="BNB Smart Chain" value="$100.00" />
+            </button>
           </div>
         </div>
         <div className="flex flex-1 flex-col gap-4">

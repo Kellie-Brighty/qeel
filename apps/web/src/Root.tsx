@@ -11,7 +11,20 @@ import { AllSet } from './app/screens/AllSet.js';
 import { Unlock } from './app/screens/Unlock.js';
 import { Passphrase } from './app/screens/Passphrase.js';
 import { Home } from './app/screens/Home.js';
-import { Stub } from './app/screens/Stub.js';
+import { Send } from './app/screens/Send.js';
+import { SendReview } from './app/screens/SendReview.js';
+import { Sending, Sent, Failed } from './app/screens/SendStatus.js';
+import { Receive } from './app/screens/Receive.js';
+import { ChooseAsset } from './app/screens/ChooseAsset.js';
+import { ScanQr } from './app/screens/ScanQr.js';
+import { Activity } from './app/screens/Activity.js';
+import { TransactionDetail } from './app/screens/TransactionDetail.js';
+import { AssetDetail } from './app/screens/AssetDetail.js';
+import { Recovery } from './app/screens/Recovery.js';
+import { AddGuardian } from './app/screens/AddGuardian.js';
+import { RestoreChoose, RestoreWords } from './app/screens/Restore.js';
+import { GuardianRequest, RecoveryWaiting, ApproveForFriend, RecoveryAlert } from './app/screens/GuardianFlow.js';
+import { Settings, Security, Notifications, ChangeKey, RemoveWallet } from './app/screens/Settings.js';
 
 // Single bundle, single SPA: the public landing page and the wallet app
 // share one React tree and one router, so "/" -> "/onboarding" is a client
@@ -37,11 +50,31 @@ export function Root() {
         <Route path="/onboarding/passphrase" element={<Passphrase />} />
 
         <Route path="/app" element={<Home />} />
-        <Route path="/app/send" element={<Stub title="Send" />} />
-        <Route path="/app/receive" element={<Stub title="Receive" />} />
-        <Route path="/app/activity" element={<Stub title="Activity" />} />
-        <Route path="/app/recovery" element={<Stub title="Recovery" />} />
-        <Route path="/app/settings" element={<Stub title="Settings" />} />
+        <Route path="/app/send" element={<Send />} />
+        <Route path="/app/send/review" element={<SendReview />} />
+        <Route path="/app/send/sending" element={<Sending />} />
+        <Route path="/app/send/sent" element={<Sent />} />
+        <Route path="/app/send/failed" element={<Failed />} />
+        <Route path="/app/receive" element={<Receive />} />
+        <Route path="/app/send/choose-asset" element={<ChooseAsset />} />
+        <Route path="/app/send/scan" element={<ScanQr />} />
+        <Route path="/app/activity" element={<Activity />} />
+        <Route path="/app/activity/detail" element={<TransactionDetail />} />
+        <Route path="/app/assets/usdt" element={<AssetDetail />} />
+        <Route path="/app/recovery" element={<Recovery />} />
+        <Route path="/app/recovery/add-guardian" element={<AddGuardian />} />
+        <Route path="/app/recovery/approve" element={<ApproveForFriend />} />
+        <Route path="/app/recovery/alert" element={<RecoveryAlert />} />
+
+        <Route path="/restore" element={<RestoreChoose />} />
+        <Route path="/restore/words" element={<RestoreWords />} />
+        <Route path="/restore/guardians" element={<GuardianRequest />} />
+        <Route path="/restore/waiting" element={<RecoveryWaiting />} />
+        <Route path="/app/settings" element={<Settings />} />
+        <Route path="/app/settings/security" element={<Security />} />
+        <Route path="/app/settings/notifications" element={<Notifications />} />
+        <Route path="/app/settings/change-key" element={<ChangeKey />} />
+        <Route path="/app/settings/remove" element={<RemoveWallet />} />
       </Routes>
     </WalletContext.Provider>
   );

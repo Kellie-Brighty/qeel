@@ -11,6 +11,7 @@ export interface WalletOnboardingState {
   startBackup: () => void;
   confirmWords: (attempt: string) => boolean;
   addGuardian: () => void;
+  reset: () => void;
 }
 
 export function useWalletOnboardingState(): WalletOnboardingState {
@@ -23,6 +24,10 @@ export function useWalletOnboardingState(): WalletOnboardingState {
     startBackup: () => setPhrase((prev) => prev ?? generateRecoveryPhrase()),
     confirmWords: (attempt: string) => isValidRecoveryPhrase(attempt.trim()) && attempt.trim() === phrase,
     addGuardian: () => setGuardianCount((n) => Math.min(n + 1, 3)),
+    reset: () => {
+      setPhrase(null);
+      setGuardianCount(0);
+    },
   };
 }
 

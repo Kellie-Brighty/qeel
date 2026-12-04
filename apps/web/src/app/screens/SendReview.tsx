@@ -4,6 +4,8 @@ import { CardBody, CardTitle, OnboardingCard } from '../components/OnboardingCar
 import { ListRow } from '../components/ListRow.js';
 import { StatusPq } from '../components/StatusPq.js';
 import { useSend } from '../sendState.js';
+import { ACTIVE_CHAIN } from '../useWalletData.js';
+import { CHAINS } from '../chains.js';
 
 // "06 Review and sign" (node 4:1207), pulled from Figma. Real draft —
 // confirming navigates to Sending, which does the actual signing/submit.
@@ -20,7 +22,7 @@ export function SendReview() {
       </div>
       <div className="flex w-full flex-col">
         <ListRow title="To" sub={draft.to} value="" />
-        <ListRow title="Network" sub="BNB Smart Chain (testnet)" value="" />
+        <ListRow title="Network" sub={CHAINS[ACTIVE_CHAIN].displayName} value="" />
         <ListRow title="Network fee" sub="Estimated when you confirm" value="" />
       </div>
       <div className="flex w-full flex-col rounded-[22px] bg-chip p-5">

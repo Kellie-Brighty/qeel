@@ -5,7 +5,8 @@ import { ButtonPrimary, ButtonSecondary } from '../components/Button.js';
 import { ListRow } from '../components/ListRow.js';
 import { StatusPq } from '../components/StatusPq.js';
 import { useGuardians } from '../guardianState.js';
-import { useAccountAddress, useActivity, useNativeBalance } from '../useWalletData.js';
+import { ACTIVE_CHAIN, useAccountAddress, useActivity, useNativeBalance } from '../useWalletData.js';
+import { CHAINS } from '../chains.js';
 
 // "04 Home" (Desktop: 1:392, Mobile: 1:240). Real account/balance/activity —
 // the only mock left is the recipient/sender label on activity rows until
@@ -45,7 +46,7 @@ export function Home() {
             <button type="button" className="text-left" onClick={() => navigate('/app/assets/usdt')}>
               <ListRow
                 title="BNB"
-                sub="BNB Smart Chain (testnet)"
+                sub={CHAINS[ACTIVE_CHAIN].displayName}
                 value={wei === null ? '—' : `${Number(formatEther(wei)).toFixed(4)} BNB`}
               />
             </button>

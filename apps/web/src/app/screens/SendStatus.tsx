@@ -6,6 +6,7 @@ import { Toast } from '../components/Toast.js';
 import { useSend } from '../sendState.js';
 import { useSignedIn } from '../signedInState.js';
 import { ACTIVE_CHAIN } from '../useWalletData.js';
+import { explorerTxUrl } from '../chains.js';
 
 const DOT = { pending: '#ff7a45', ok: '#4f6b2f', bad: '#a8321f' };
 
@@ -60,7 +61,7 @@ export function Sent() {
         {result?.transactionHash ? (
           <ButtonSecondary
             full
-            onClick={() => window.open(`https://testnet.bscscan.com/tx/${result.transactionHash}`, '_blank')}
+            onClick={() => window.open(explorerTxUrl(ACTIVE_CHAIN, result.transactionHash!), '_blank')}
           >
             View on explorer
           </ButtonSecondary>

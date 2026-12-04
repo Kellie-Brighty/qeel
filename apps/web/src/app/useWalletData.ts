@@ -5,10 +5,10 @@ import { deriveAccount } from './onchain.js';
 import { useSignedIn } from './signedInState.js';
 
 // Single-chain MVP: no chain switcher in the UI yet, so every screen reads
-// from this one chain. BSC testnet, since that's what's actually funded
-// for live testing today — flip to 'bsc-mainnet' once there's a real
-// chain-selector screen.
-export const ACTIVE_CHAIN: ChainName = 'bsc-testnet';
+// from this one chain. Real money on every send/guardian-change once this
+// is 'bsc-mainnet' — flip back to 'bsc-testnet' for free testing, or build
+// a real chain-selector screen instead of a single hardcoded constant.
+export const ACTIVE_CHAIN: ChainName = 'bsc-mainnet';
 
 export interface AccountInfo {
   address: Address | null;

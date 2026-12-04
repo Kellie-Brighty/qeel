@@ -2,7 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { formatEther } from 'viem';
 import { AppShell } from '../components/AppShell.js';
 import { ListRow } from '../components/ListRow.js';
-import { useAccountAddress, useNativeBalance } from '../useWalletData.js';
+import { ACTIVE_CHAIN, useAccountAddress, useNativeBalance } from '../useWalletData.js';
+import { CHAINS } from '../chains.js';
 
 // "23 Choose asset" (node 4:1130), pulled from Figma. BNB is the only
 // asset this wallet can actually move right now — no ERC20 token-transfer
@@ -20,7 +21,7 @@ export function ChooseAsset() {
           <button type="button" className="text-left" onClick={() => navigate('/app/send')}>
             <ListRow
               title="BNB"
-              sub="BNB Smart Chain (testnet)"
+              sub={CHAINS[ACTIVE_CHAIN].displayName}
               value={wei === null ? '—' : `${Number(formatEther(wei)).toFixed(4)} BNB`}
             />
           </button>

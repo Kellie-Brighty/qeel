@@ -3,6 +3,8 @@ import { formatEther } from 'viem';
 import { AppShell } from '../components/AppShell.js';
 import { ButtonSecondary } from '../components/Button.js';
 import { ListRow } from '../components/ListRow.js';
+import { CHAINS, explorerTxUrl } from '../chains.js';
+import { ACTIVE_CHAIN } from '../useWalletData.js';
 
 interface TxLocationState {
   tx: { hash: string; from: string; to: string; value: string };
@@ -36,10 +38,10 @@ export function TransactionDetail() {
         </p>
         <div className="flex w-full flex-col">
           <ListRow title={received ? 'From' : 'To'} sub={received ? tx.from : tx.to} value="" />
-          <ListRow title="Network" sub="BNB Smart Chain (testnet)" value="" />
+          <ListRow title="Network" sub={CHAINS[ACTIVE_CHAIN].displayName} value="" />
           <ListRow title="Status" sub="Confirmed" value="" />
         </div>
-        <ButtonSecondary full onClick={() => window.open(`https://testnet.bscscan.com/tx/${tx.hash}`, '_blank')}>
+        <ButtonSecondary full onClick={() => window.open(explorerTxUrl(ACTIVE_CHAIN, tx.hash), '_blank')}>
           View on explorer
         </ButtonSecondary>
       </div>

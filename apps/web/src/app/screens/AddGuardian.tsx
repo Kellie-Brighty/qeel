@@ -5,6 +5,7 @@ import { ButtonPrimary } from '../components/Button.js';
 import { InfoCard } from '../components/InfoCard.js';
 import { useGuardians } from '../guardianState.js';
 import { useSignedIn } from '../signedInState.js';
+import { ACTIVE_CHAIN } from '../useWalletData.js';
 
 const input = 'w-full bg-transparent text-[15px] text-mute outline-none placeholder:text-mute';
 
@@ -23,7 +24,7 @@ export function AddGuardian() {
 
   async function onAdd() {
     if (!valid || !seed) return;
-    await addGuardian({ address: address.trim() as `0x${string}`, name: name.trim() || 'Guardian' }, seed, 'bsc-testnet');
+    await addGuardian({ address: address.trim() as `0x${string}`, name: name.trim() || 'Guardian' }, seed, ACTIVE_CHAIN);
     navigate('/app/recovery');
   }
 

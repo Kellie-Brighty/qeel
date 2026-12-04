@@ -3,6 +3,8 @@ import { AppShell } from '../components/AppShell.js';
 import { ButtonPrimary } from '../components/Button.js';
 import { StatusPq } from '../components/StatusPq.js';
 import { useSend } from '../sendState.js';
+import { ACTIVE_CHAIN } from '../useWalletData.js';
+import { CHAINS } from '../chains.js';
 
 // "05 Send" (node 1:472), pulled from Figma. Real recipient/amount input —
 // the fee is only known once the bundler estimates it at confirm time, so
@@ -39,7 +41,7 @@ export function Send() {
           </div>
           <div className="flex w-full flex-col gap-2 rounded-[22px] bg-foam p-5 lg:gap-2.5 lg:p-7">
             <p className="text-[12px] text-mute">Network</p>
-            <p className="text-[15px] font-semibold text-deep">BNB Smart Chain (testnet)</p>
+            <p className="text-[15px] font-semibold text-deep">{CHAINS[ACTIVE_CHAIN].displayName}</p>
           </div>
         </div>
         <div className="flex flex-1 flex-col gap-4">

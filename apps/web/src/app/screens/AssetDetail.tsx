@@ -3,7 +3,8 @@ import { formatEther } from 'viem';
 import { AppShell } from '../components/AppShell.js';
 import { ButtonPrimary, ButtonSecondary } from '../components/Button.js';
 import { ListRow } from '../components/ListRow.js';
-import { useAccountAddress, useActivity, useNativeBalance } from '../useWalletData.js';
+import { ACTIVE_CHAIN, useAccountAddress, useActivity, useNativeBalance } from '../useWalletData.js';
+import { CHAINS } from '../chains.js';
 
 // "31 Asset detail" (node 4:1439), pulled from Figma. Real BNB balance +
 // activity (this project only has one real on-chain asset wired so far —
@@ -21,7 +22,7 @@ export function AssetDetail() {
         <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">
           {wei === null ? '—' : Number(formatEther(wei)).toFixed(4)}
         </p>
-        <p className="w-full text-[15px] text-mute">BNB Smart Chain (testnet)</p>
+        <p className="w-full text-[15px] text-mute">{CHAINS[ACTIVE_CHAIN].displayName}</p>
         <ButtonPrimary full onClick={() => navigate('/app/send')}>Send</ButtonPrimary>
         <ButtonSecondary full onClick={() => navigate('/app/receive')}>Receive</ButtonSecondary>
         <div className="flex w-full flex-col">

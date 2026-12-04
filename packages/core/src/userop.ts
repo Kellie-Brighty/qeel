@@ -1,4 +1,4 @@
-import { type Address, type Hex, concatHex, pad, toHex } from 'viem';
+import { type Address, type Hex, bytesToHex, concatHex, hexToBytes, pad, toHex } from 'viem';
 import { getUserOperationHash, type UserOperation } from 'viem/account-abstraction';
 import { signWithSeed } from './signing.js';
 
@@ -18,7 +18,6 @@ export interface UnsignedUserOperation {
   preVerificationGas: bigint;
   maxFeePerGas: bigint;
   maxPriorityFeePerGas: bigint;
-  paymasterAndData?: Hex;
 }
 
 /**
@@ -35,7 +34,6 @@ export function buildAndSignUserOp(
 ): { userOperation: UserOperation<'0.7'>; userOpHash: Hex } {
   const userOperation: UserOperation<'0.7'> = {
     ...op,
-    paymasterAndData: op.paymasterAndData ?? '0x',
     signature: '0x', // placeholder — getUserOperationHash does not read it
   };
 
@@ -46,11 +44,11 @@ export function buildAndSignUserOp(
     userOperation,
   });
 
-  const message = Uint8Array.from(Buffer.from(userOpHash.slice(2), 'hex'));
+  const message = hexToBytes(userOpHash);
   const { signature } = signWithSeed(seed, message);
 
   return {
-    userOperation: { ...userOperation, signature: toHex(signature) },
+    userOperation: { ...userOperation, signature: bytesToHex(signature) },
     userOpHash,
   };
 }

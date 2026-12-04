@@ -1,0 +1,178 @@
+import { createPublicClient, encodeFunctionData, http, toHex, type Address } from 'viem';
+import { keygenFromSeed } from '@qeel/core/signing';
+import { expandPublicKeyForOnChain } from '@qeel/core/pubkeyExpand';
+import { buildAndSignUserOp, ENTRY_POINT_V07, type UnsignedUserOperation } from '@qeel/core/userop';
+import { wipe } from '@qeel/core/keys';
+import { CHAINS, bundlerUrl, type ChainName } from './chains.js';
+
+const FACTORY_ABI = [
+  { type: 'function', name: 'getAddress', stateMutability: 'view', inputs: [{ type: 'bytes' }, { type: 'uint256' }], outputs: [{ type: 'address' }] },
+  { type: 'function', name: 'createAccount', stateMutability: 'nonpayable', inputs: [{ type: 'bytes' }, { type: 'uint256' }], outputs: [{ type: 'address' }] },
+] as const;
+const ENTRY_POINT_ABI = [
+  { type: 'function', name: 'getNonce', stateMutability: 'view', inputs: [{ type: 'address' }, { type: 'uint192' }], outputs: [{ type: 'uint256' }] },
+] as const;
+const ACCOUNT_ABI = [
+  { type: 'function', name: 'execute', stateMutability: 'nonpayable', inputs: [{ type: 'address' }, { type: 'uint256' }, { type: 'bytes' }], outputs: [] },
+] as const;
+const RECOVERY_ABI = [
+  { type: 'function', name: 'proposeGuardianChange', stateMutability: 'nonpayable', inputs: [{ type: 'address[3]' }], outputs: [] },
+] as const;
+
+const SALT = 0n;
+
+function publicClientFor(chain: ChainName) {
+  return createPublicClient({ transport: http(CHAINS[chain].rpcUrl) });
+}
+
+/** Derives the account's expanded (on-chain-format) pubkey and its CREATE2
+ * address — pure computation plus one read-only RPC call, no gas, no
+ * wallet interaction. Safe to call just to display an address. */
+export async function deriveAccount(
+  seed: Uint8Array,
+  chain: ChainName,
+): Promise<{ address: Address; expandedPubkey: `0x${string}` }> {
+  const { publicKey, secretKey } = keygenFromSeed(seed);
+  wipe(secretKey);
+  const expandedPubkey = expandPublicKeyForOnChain(publicKey);
+  const address = await publicClientFor(chain).readContract({
+    address: CHAINS[chain].factoryAddress,
+    abi: FACTORY_ABI,
+    functionName: 'getAddress',
+    args: [expandedPubkey, SALT],
+  });
+  return { address, expandedPubkey };
+}
+
+export async function isDeployed(address: Address, chain: ChainName): Promise<boolean> {
+  const code = await publicClientFor(chain).getCode({ address });
+  return !!code && code !== '0x';
+}
+
+async function bundlerRpc(chain: ChainName, method: string, params: unknown[]) {
+  const res = await fetch(bundlerUrl(chain), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  const body = await res.json();
+  if (body.error) throw new Error(`${method}: ${JSON.stringify(body.error)}`);
+  return body.result;
+}
+
+function toRpcUserOp(op: ReturnType<typeof buildAndSignUserOp>['userOperation']) {
+  const rpcOp: Record<string, unknown> = {
+    sender: op.sender,
+    nonce: toHex(op.nonce),
+    callData: op.callData,
+    callGasLimit: toHex(op.callGasLimit),
+    verificationGasLimit: toHex(op.verificationGasLimit),
+    preVerificationGas: toHex(op.preVerificationGas),
+    maxFeePerGas: toHex(op.maxFeePerGas),
+    maxPriorityFeePerGas: toHex(op.maxPriorityFeePerGas),
+    signature: op.signature,
+  };
+  if (op.factory) {
+    rpcOp.factory = op.factory;
+    rpcOp.factoryData = op.factoryData;
+  }
+  return rpcOp;
+}
+
+export interface SubmitResult {
+  userOpHash: `0x${string}`;
+  transactionHash?: `0x${string}`;
+  success?: boolean;
+}
+
+/**
+ * Builds, signs (via buildAndSignUserOp, reusing `seed` — never persisted,
+ * only ever held in memory while unlocked), estimates real gas from the
+ * bundler, and submits a UserOp that calls `fn` on the account via its own
+ * execute() (matching every onlySelf-gated PQRecovery method's calling
+ * convention). Deploys the account first (counterfactual, via
+ * factory/factoryData) if it doesn't exist yet — paid from whatever BNB is
+ * already sitting at the predicted address.
+ */
+export async function submitSelfCall(
+  seed: Uint8Array,
+  chain: ChainName,
+  innerCallData: `0x${string}`,
+): Promise<SubmitResult> {
+  const publicClient = publicClientFor(chain);
+  const { address, expandedPubkey } = await deriveAccount(seed, chain);
+  const deployed = await isDeployed(address, chain);
+
+  const nonce = await publicClient.readContract({
+    address: ENTRY_POINT_V07,
+    abi: ENTRY_POINT_ABI,
+    functionName: 'getNonce',
+    args: [address, 0n],
+  });
+  const callData = encodeFunctionData({ abi: ACCOUNT_ABI, functionName: 'execute', args: [address, 0n, innerCallData] });
+  const gasPrice = await publicClient.getGasPrice();
+  const maxFeePerGas = gasPrice * 3n;
+
+  const factoryFields: Pick<UnsignedUserOperation, 'factory' | 'factoryData'> = deployed
+    ? {}
+    : {
+        factory: CHAINS[chain].factoryAddress,
+        factoryData: encodeFunctionData({ abi: FACTORY_ABI, functionName: 'createAccount', args: [expandedPubkey, SALT] }),
+      };
+
+  const draftGas = {
+    callGasLimit: 500_000n,
+    verificationGasLimit: 15_000_000n,
+    preVerificationGas: 200_000n,
+    maxFeePerGas,
+    maxPriorityFeePerGas: maxFeePerGas,
+  };
+  const draft = buildAndSignUserOp({ sender: address, nonce, callData, ...factoryFields, ...draftGas }, seed.slice(), chain === 'bsc-mainnet' ? 56 : 97);
+
+  const estimate = (await bundlerRpc(chain, 'eth_estimateUserOperationGas', [
+    toRpcUserOp(draft.userOperation),
+    ENTRY_POINT_V07,
+  ])) as Record<string, `0x${string}`>;
+
+  const margin = (hex: `0x${string}`) => (BigInt(hex) * 13n) / 10n;
+  const finalGas = {
+    callGasLimit: margin(estimate.callGasLimit),
+    verificationGasLimit: margin(estimate.verificationGasLimit),
+    preVerificationGas: margin(estimate.preVerificationGas),
+    maxFeePerGas,
+    maxPriorityFeePerGas: maxFeePerGas,
+  };
+  const neededPrefund =
+    (finalGas.callGasLimit + finalGas.verificationGasLimit + finalGas.preVerificationGas) * finalGas.maxFeePerGas;
+  const balance = await publicClient.getBalance({ address });
+  if (balance < neededPrefund) {
+    throw new Error(
+      `This account needs about ${neededPrefund} wei to cover gas and only has ${balance}. Send BNB to ${address} first.`,
+    );
+  }
+
+  const { userOperation } = buildAndSignUserOp(
+    { sender: address, nonce, callData, ...factoryFields, ...finalGas },
+    seed.slice(),
+    chain === 'bsc-mainnet' ? 56 : 97,
+  );
+
+  const sentHash = (await bundlerRpc(chain, 'eth_sendUserOperation', [
+    toRpcUserOp(userOperation),
+    ENTRY_POINT_V07,
+  ])) as `0x${string}`;
+
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    const receipt = (await bundlerRpc(chain, 'eth_getUserOperationReceipt', [sentHash])) as {
+      receipt: { transactionHash: `0x${string}` };
+      success: boolean;
+    } | null;
+    if (receipt) return { userOpHash: sentHash, transactionHash: receipt.receipt.transactionHash, success: receipt.success };
+  }
+  return { userOpHash: sentHash };
+}
+
+export function encodeProposeGuardianChange(guardians: [Address, Address, Address]): `0x${string}` {
+  return encodeFunctionData({ abi: RECOVERY_ABI, functionName: 'proposeGuardianChange', args: [guardians] });
+}

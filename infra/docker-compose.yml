@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: qeel
+      POSTGRES_PASSWORD: qeel
+      POSTGRES_DB: qeel
+    ports:
+      - "5432:5432"
+    volumes:
+      - qeel-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  qeel-postgres-data:

@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="300" height="300" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo/Mark" clip-path="url(#clip0_0_45)">
+<path id="Vector" d="M225 0H75C33.5786 0 0 33.5786 0 75V225C0 266.421 33.5786 300 75 300H225C266.421 300 300 266.421 300 225V75C300 33.5786 266.421 0 225 0Z" fill="#0E2A2B"/>
+<path id="Vector_2" d="M150 260C120 185 4.76837e-07 155 45 97.5" stroke-width="12.5" stroke-linecap="round" stroke="#B7C65A"/>
+<path id="Vector_3" d="M150 260C130 185 50 155 80 75" stroke-width="15" stroke-linecap="round" stroke="#B7C65A"/>
+<path id="Vector_4" d="M150 260C140 185 100 155 115 52.5" stroke-width="17.5" stroke-linecap="round" stroke="#B7C65A"/>
+<path id="Vector_5" d="M150 260C150 185 150 155 150 30" stroke-width="20" stroke-linecap="round" stroke="#B7C65A"/>
+<path id="Vector_6" d="M150 260C160 185 200 155 185 52.5" stroke-width="17.5" stroke-linecap="round" stroke="#B7C65A"/>
+<path id="Vector_7" d="M150 260C170 185 250 155 220 75" stroke-width="15" stroke-linecap="round" stroke="#B7C65A"/>
+<path id="Vector_8" d="M150 260C180 185 300 155 255 97.5" stroke-width="12.5" stroke-linecap="round" stroke="#B7C65A"/>
+<path id="Vector_9" d="M150 282.5C166.569 282.5 180 269.069 180 252.5C180 235.931 166.569 222.5 150 222.5C133.431 222.5 120 235.931 120 252.5C120 269.069 133.431 282.5 150 282.5Z" fill="#FF7A45"/>
+</g>
+<defs>
+<clipPath id="clip0_0_45">
+<rect width="300" height="300" fill="white"/>
+</clipPath>
+</defs>
+</svg>

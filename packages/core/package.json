@@ -1,0 +1,25 @@
+{
+  "name": "@qeel/core",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./keys": "./src/keys.ts",
+    "./signing": "./src/signing.ts",
+    "./storage": "./src/storage.ts",
+    "./userop": "./src/userop.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.4.0",
+    "@noble/post-quantum": "^0.7.1",
+    "@scure/bip39": "^2.4.0",
+    "viem": "^2.58.8"
+  },
+  "overrides": {
+    "ws": "^8.23.1"
+  }
+}

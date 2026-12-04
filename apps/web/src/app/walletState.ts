@@ -1,0 +1,35 @@
+import { createContext, useContext, useState } from 'react';
+import { generateRecoveryPhrase, isValidRecoveryPhrase } from '@qeel/core/keys';
+
+// Dev-only onboarding state. The phrase lives in memory for the length of
+// the onboarding flow and is never written to storage here — the AES-GCM
+// seed vault (packages/core/src/storage.ts) is wired in once "All set"
+// hands off to the signed-in app state, not part of this scaffold.
+export interface WalletOnboardingState {
+  phrase: string | null;
+  guardianCount: number;
+  startBackup: () => void;
+  confirmWords: (attempt: string) => boolean;
+  addGuardian: () => void;
+}
+
+export function useWalletOnboardingState(): WalletOnboardingState {
+  const [phrase, setPhrase] = useState<string | null>(null);
+  const [guardianCount, setGuardianCount] = useState(0);
+
+  return {
+    phrase,
+    guardianCount,
+    startBackup: () => setPhrase((prev) => prev ?? generateRecoveryPhrase()),
+    confirmWords: (attempt: string) => isValidRecoveryPhrase(attempt.trim()) && attempt.trim() === phrase,
+    addGuardian: () => setGuardianCount((n) => Math.min(n + 1, 3)),
+  };
+}
+
+export const WalletContext = createContext<WalletOnboardingState | null>(null);
+
+export function useWallet(): WalletOnboardingState {
+  const ctx = useContext(WalletContext);
+  if (!ctx) throw new Error('useWallet must be used within WalletContext');
+  return ctx;
+}

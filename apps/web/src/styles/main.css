@@ -1,0 +1,22 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './fonts.css';
+
+@theme {
+  --color-deep: #0e2a2b;
+  --color-kelp: #4f6b2f;
+  --color-frond: #b7c65a;
+  --color-buoy: #ff7a45;
+  --color-foam: #dce8e1;
+  --color-white: #fbfdfb;
+  --color-mute: #4a6361;
+  --color-chip: #e4ebc4;
+
+  --color-abyss: #061617;
+  --color-biolume: #6ff2d0;
+  --color-text: #eaf6f1;
+  --color-muted: #9dbfb8;
+
+  --font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, sans-serif;
+}

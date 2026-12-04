@@ -1,0 +1,19 @@
+/* Self-hosted, not loaded from Google Fonts at runtime — this app's
+   strict-CSP/no-third-party-network stance (see HOLDFAST_BUILD's Keys
+   section) applies to the whole app, landing page included. */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/instrument-sans.woff2') format('woff2');
+}

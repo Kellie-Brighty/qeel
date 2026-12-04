@@ -1,22 +1,44 @@
 import { useNavigate } from 'react-router-dom';
+import { formatEther } from 'viem';
 import { AppShell } from '../components/AppShell.js';
 import { ButtonPrimary, ButtonSecondary } from '../components/Button.js';
 import { ListRow } from '../components/ListRow.js';
+import { useAccountAddress, useActivity, useNativeBalance } from '../useWalletData.js';
 
-// "31 Asset detail" (node 4:1439), pulled from Figma (USDT sample only).
+// "31 Asset detail" (node 4:1439), pulled from Figma. Real BNB balance +
+// activity (this project only has one real on-chain asset wired so far —
+// no ERC20 token balances yet).
 export function AssetDetail() {
   const navigate = useNavigate();
+  const { address } = useAccountAddress();
+  const { wei } = useNativeBalance(address);
+  const { transactions, unavailable } = useActivity(address);
+
   return (
     <AppShell>
       <div className="flex w-full max-w-[560px] flex-col gap-4">
-        <p className="font-heading w-full text-[28px] font-bold text-deep">USDT</p>
-        <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">100.00</p>
-        <p className="w-full text-[15px] text-mute">BNB Smart Chain · sample</p>
+        <p className="font-heading w-full text-[28px] font-bold text-deep">BNB</p>
+        <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">
+          {wei === null ? '—' : Number(formatEther(wei)).toFixed(4)}
+        </p>
+        <p className="w-full text-[15px] text-mute">BNB Smart Chain (testnet)</p>
         <ButtonPrimary full onClick={() => navigate('/app/send')}>Send</ButtonPrimary>
         <ButtonSecondary full onClick={() => navigate('/app/receive')}>Receive</ButtonSecondary>
         <div className="flex w-full flex-col">
-          <ListRow title="Received" sub="Today" value="+20.00" />
-          <ListRow title="Sent" sub="Yesterday" value="-15.00" />
+          {unavailable ? (
+            <p className="w-full text-[15px] text-mute">Activity history isn't available for this network yet.</p>
+          ) : transactions.length === 0 ? (
+            <p className="w-full text-[15px] text-mute">No transactions yet.</p>
+          ) : (
+            transactions.slice(0, 5).map((tx) => (
+              <ListRow
+                key={tx.hash}
+                title={tx.to.toLowerCase() === address?.toLowerCase() ? 'Received' : 'Sent'}
+                sub={new Date(Number(tx.timeStamp) * 1000).toLocaleDateString()}
+                value={`${Number(formatEther(BigInt(tx.value))).toFixed(4)}`}
+              />
+            ))
+          )}
         </div>
       </div>
     </AppShell>

@@ -4,6 +4,7 @@ import { LandingPage } from './landing/LandingPage.js';
 import { WalletContext, useWalletOnboardingState } from './app/walletState.js';
 import { SignedInContext, useSignedInState } from './app/signedInState.js';
 import { GuardianContext, useGuardianState } from './app/guardianState.js';
+import { SendContext, useSendState } from './app/sendState.js';
 import { Welcome } from './app/screens/Welcome.js';
 import { Secure } from './app/screens/Secure.js';
 import { Backup } from './app/screens/Backup.js';
@@ -46,11 +47,13 @@ export function Root() {
   const wallet = useWalletOnboardingState();
   const signedIn = useSignedInState();
   const guardians = useGuardianState();
+  const send = useSendState();
 
   return (
     <WalletContext.Provider value={wallet}>
     <SignedInContext.Provider value={signedIn}>
     <GuardianContext.Provider value={guardians}>
+    <SendContext.Provider value={send}>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingPage />} />
@@ -92,6 +95,7 @@ export function Root() {
         <Route path="/app/settings/change-key" element={<ChangeKey />} />
         <Route path="/app/settings/remove" element={<RemoveWallet />} />
       </Routes>
+    </SendContext.Provider>
     </GuardianContext.Provider>
     </SignedInContext.Provider>
     </WalletContext.Provider>

@@ -88,16 +88,20 @@ export interface SubmitResult {
 /**
  * Builds, signs (via buildAndSignUserOp, reusing `seed` — never persisted,
  * only ever held in memory while unlocked), estimates real gas from the
- * bundler, and submits a UserOp that calls `fn` on the account via its own
- * execute() (matching every onlySelf-gated PQRecovery method's calling
- * convention). Deploys the account first (counterfactual, via
+ * bundler, and submits a UserOp that calls `account.execute(target, value,
+ * data)`. Deploys the account first (counterfactual, via
  * factory/factoryData) if it doesn't exist yet — paid from whatever BNB is
- * already sitting at the predicted address.
+ * already sitting at the predicted address. `target === accountAddress`
+ * with real `data` is how every onlySelf-gated PQRecovery method (guardian
+ * changes, key rotation) is invoked; a plain value transfer passes
+ * `target === recipient, data: '0x'` instead.
  */
-export async function submitSelfCall(
+export async function submitExecute(
   seed: Uint8Array,
   chain: ChainName,
-  innerCallData: `0x${string}`,
+  target: Address,
+  value: bigint,
+  data: `0x${string}`,
 ): Promise<SubmitResult> {
   const publicClient = publicClientFor(chain);
   const { address, expandedPubkey } = await deriveAccount(seed, chain);
@@ -109,7 +113,7 @@ export async function submitSelfCall(
     functionName: 'getNonce',
     args: [address, 0n],
   });
-  const callData = encodeFunctionData({ abi: ACCOUNT_ABI, functionName: 'execute', args: [address, 0n, innerCallData] });
+  const callData = encodeFunctionData({ abi: ACCOUNT_ABI, functionName: 'execute', args: [target, value, data] });
   const gasPrice = await publicClient.getGasPrice();
   const maxFeePerGas = gasPrice * 3n;
 
@@ -144,10 +148,11 @@ export async function submitSelfCall(
   };
   const neededPrefund =
     (finalGas.callGasLimit + finalGas.verificationGasLimit + finalGas.preVerificationGas) * finalGas.maxFeePerGas;
+  const neededTotal = neededPrefund + value; // gas comes from the account's own balance too, same as `value`
   const balance = await publicClient.getBalance({ address });
-  if (balance < neededPrefund) {
+  if (balance < neededTotal) {
     throw new Error(
-      `This account needs about ${neededPrefund} wei to cover gas and only has ${balance}. Send BNB to ${address} first.`,
+      `This account needs about ${neededTotal} wei (gas + amount) and only has ${balance}. Fund ${address} first.`,
     );
   }
 

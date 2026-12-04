@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useState } from 'react';
 import type { Address } from 'viem';
-import { encodeProposeGuardianChange, submitSelfCall } from './onchain.js';
+import { deriveAccount, encodeProposeGuardianChange, submitExecute } from './onchain.js';
 import type { ChainName } from './chains.js';
 
 export interface GuardianEntry {
@@ -38,7 +38,8 @@ export function useGuardianState(): GuardianState {
       setError(null);
       try {
         const callData = encodeProposeGuardianChange([next[0].address, next[1].address, next[2].address]);
-        const result = await submitSelfCall(seed, chain, callData);
+        const { address } = await deriveAccount(seed, chain);
+        const result = await submitExecute(seed, chain, address, 0n, callData);
         setLastTxHash(result.transactionHash ?? result.userOpHash);
         setStatus(result.success === false ? 'error' : 'success');
         if (result.success === false) setError('The transaction landed on-chain but reverted.');

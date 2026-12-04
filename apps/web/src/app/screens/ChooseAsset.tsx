@@ -1,27 +1,31 @@
 import { useNavigate } from 'react-router-dom';
+import { formatEther } from 'viem';
 import { AppShell } from '../components/AppShell.js';
 import { ListRow } from '../components/ListRow.js';
+import { useAccountAddress, useNativeBalance } from '../useWalletData.js';
 
-const ASSETS = [
-  { title: 'BNB', sub: 'BNB Smart Chain', value: '$214.60' },
-  { title: 'HYPE', sub: 'Elysium', value: '$168.20' },
-  { title: 'USDT', sub: 'BNB Smart Chain', value: '$100.00' },
-];
-
-// "23 Choose asset" (node 4:1130), pulled from Figma. Sample balances.
+// "23 Choose asset" (node 4:1130), pulled from Figma. BNB is the only
+// asset this wallet can actually move right now — no ERC20 token-transfer
+// support yet, so nothing else is listed (rather than a fake row for it).
 export function ChooseAsset() {
   const navigate = useNavigate();
+  const { address } = useAccountAddress();
+  const { wei } = useNativeBalance(address);
+
   return (
     <AppShell>
       <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">What do you want to send?</p>
         <div className="flex w-full flex-col">
-          {ASSETS.map((a) => (
-            <button key={a.title} type="button" className="text-left" onClick={() => navigate('/app/send')}>
-              <ListRow {...a} />
-            </button>
-          ))}
+          <button type="button" className="text-left" onClick={() => navigate('/app/send')}>
+            <ListRow
+              title="BNB"
+              sub="BNB Smart Chain (testnet)"
+              value={wei === null ? '—' : `${Number(formatEther(wei)).toFixed(4)} BNB`}
+            />
+          </button>
         </div>
+        <p className="w-full text-[13px] text-mute">Only BNB transfers are supported today.</p>
       </div>
     </AppShell>
   );

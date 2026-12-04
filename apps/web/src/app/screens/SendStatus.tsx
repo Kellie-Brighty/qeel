@@ -40,7 +40,7 @@ export function Sent() {
       <OnboardingCard>
         <Logo />
         <CardTitle>Sent</CardTitle>
-        <p className="font-heading w-full text-[56px] font-bold text-deep">{tx.amount} {tx.symbol}</p>
+        <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">{tx.amount} {tx.symbol}</p>
         <CardBody>To {tx.to}</CardBody>
         <ButtonPrimary full onClick={() => navigate('/app')}>Done</ButtonPrimary>
         <ButtonSecondary full onClick={() => navigate('/app/activity')}>View details</ButtonSecondary>

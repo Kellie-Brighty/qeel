@@ -6,14 +6,16 @@ import { InfoCard } from '../components/InfoCard.js';
 import { ListRow } from '../components/ListRow.js';
 import { CardBody, CardTitle, OnboardingCard } from '../components/OnboardingCard.js';
 import { Toast } from '../components/Toast.js';
+import { useSignedIn } from '../signedInState.js';
 
 // "32 Settings" (node 4:1478), pulled from Figma. Sample status values until
 // the persisted seed vault (packages/core/src/storage.ts) is wired in.
 export function Settings() {
   const navigate = useNavigate();
+  const { lock } = useSignedIn();
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">Settings</p>
         <div className="flex w-full flex-col">
           <button type="button" className="text-left" onClick={() => navigate('/app/settings/security')}>
@@ -31,7 +33,13 @@ export function Settings() {
           <ListRow title="Networks" sub="BSC, Elysium" value="›" />
           <ListRow title="Help" sub="Guides" value="›" />
         </div>
-        <ButtonSecondary full onClick={() => navigate('/onboarding/unlock')}>
+        <ButtonSecondary
+          full
+          onClick={() => {
+            lock();
+            navigate('/onboarding/unlock');
+          }}
+        >
           Lock wallet
         </ButtonSecondary>
       </div>
@@ -48,7 +56,7 @@ export function Security() {
   const [autoLockIdx, setAutoLockIdx] = useState(0);
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">Security</p>
         <div className="flex w-full flex-col">
           <button type="button" className="text-left" onClick={() => setBiometrics((v) => !v)}>
@@ -92,7 +100,7 @@ export function Notifications() {
 
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">Alerts</p>
         <div className="flex w-full flex-col">
           <button type="button" className="text-left" onClick={() => setRecovery((v) => !v)}>
@@ -120,7 +128,7 @@ export function ChangeKey() {
   const navigate = useNavigate();
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">Change your wallet key</p>
         <p className="w-full text-[15px] text-mute">Use this if someone may have seen your words.</p>
         <InfoCard tone="chip">
@@ -138,9 +146,17 @@ export function ChangeKey() {
 }
 
 // "36 Remove wallet" (node 4:1631), pulled from Figma.
-// TODO: clear the persisted seed vault in packages/core/src/storage.ts on confirm.
 export function RemoveWallet() {
   const navigate = useNavigate();
+  const { removeWallet } = useSignedIn();
+  const [removing, setRemoving] = useState(false);
+
+  async function onRemove() {
+    setRemoving(true);
+    await removeWallet();
+    navigate('/onboarding');
+  }
+
   return (
     <OnboardingCard>
       <CardTitle>Remove from this device?</CardTitle>
@@ -148,8 +164,8 @@ export function RemoveWallet() {
       <ButtonPrimary full onClick={() => navigate('/onboarding/backup')}>
         Back up first
       </ButtonPrimary>
-      <ButtonSecondary full onClick={() => navigate('/onboarding')}>
-        Remove anyway
+      <ButtonSecondary full disabled={removing} onClick={onRemove}>
+        {removing ? 'Removing...' : 'Remove anyway'}
       </ButtonSecondary>
     </OnboardingCard>
   );

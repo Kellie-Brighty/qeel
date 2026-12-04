@@ -2,23 +2,31 @@ import { useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell.js';
 import { ButtonPrimary, ButtonSecondary } from '../components/Button.js';
 import { ListRow } from '../components/ListRow.js';
+import { StatusPq } from '../components/StatusPq.js';
 
-// "04 Home" (node 1:392). Balances are sample data — apps/api's
-// routes/data.ts (balances/prices) wiring is the next phase.
+// "04 Home" (Desktop: 1:392, Mobile: 1:240). Balances are sample data —
+// apps/api's routes/data.ts (balances/prices) wiring is the next phase.
 export function Home() {
   const navigate = useNavigate();
   return (
     <AppShell>
-      <p className="font-heading mb-6 text-[28px] font-bold text-deep">Home</p>
-      <div className="flex gap-8">
-        <div className="flex w-[620px] flex-col gap-4">
-          <div className="flex flex-col gap-2.5 rounded-[22px] bg-deep p-7">
+      <p className="font-heading mb-6 hidden text-[28px] font-bold text-deep lg:block">Home</p>
+      <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
+        <div className="flex w-full flex-col gap-4 lg:w-[620px]">
+          <div className="flex flex-col gap-2 rounded-[22px] bg-deep p-5 lg:gap-2.5 lg:p-7">
             <p className="text-[12px] text-foam">Your money (sample)</p>
-            <p className="font-heading text-[56px] font-bold text-white">$482.80</p>
+            <p className="font-heading text-[44px] font-bold text-white sm:text-[56px]">$482.80</p>
           </div>
           <div className="flex gap-3">
-            <ButtonPrimary onClick={() => navigate('/app/send')}>Send</ButtonPrimary>
-            <ButtonSecondary onClick={() => navigate('/app/receive')}>Receive</ButtonSecondary>
+            <ButtonPrimary className="flex-1 sm:flex-none" onClick={() => navigate('/app/send')}>
+              Send
+            </ButtonPrimary>
+            <ButtonSecondary className="flex-1 sm:flex-none" onClick={() => navigate('/app/receive')}>
+              Receive
+            </ButtonSecondary>
+          </div>
+          <div className="lg:hidden">
+            <StatusPq />
           </div>
           <div className="flex flex-col">
             <ListRow title="BNB" sub="BNB Smart Chain" value="$214.60" />
@@ -29,16 +37,15 @@ export function Home() {
           </div>
         </div>
         <div className="flex flex-1 flex-col gap-4">
-          <div className="flex items-center gap-2 self-start rounded-full bg-chip px-3 py-2.5">
-            <img src="/app-icons/pq-badge.svg" alt="" className="size-4" />
-            <span className="text-[12px] text-kelp">Post-quantum signing on</span>
+          <div className="hidden lg:block">
+            <StatusPq />
           </div>
-          <div className="flex flex-col gap-2.5 rounded-[22px] bg-foam p-7">
+          <div className="flex flex-col gap-2.5 rounded-[22px] bg-foam p-5 lg:p-7">
             <p className="font-heading text-[20px] font-bold text-deep">Recovery</p>
             <p className="text-[15px] text-mute">2 of 3 guardians ready. Add one more.</p>
             <ButtonSecondary onClick={() => navigate('/app/recovery')}>Add guardian</ButtonSecondary>
           </div>
-          <div className="flex flex-col gap-2.5 rounded-[22px] bg-foam p-7">
+          <div className="flex flex-col gap-2.5 rounded-[22px] bg-foam p-5 lg:p-7">
             <p className="font-heading text-[20px] font-bold text-deep">Recent activity</p>
             <ListRow title="Received" sub="Elysium · sample" value="+$20.00" />
             <ListRow title="Sent" sub="BNB Smart Chain · sample" value="-$15.00" />

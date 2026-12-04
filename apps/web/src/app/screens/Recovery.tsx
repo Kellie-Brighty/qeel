@@ -12,8 +12,8 @@ export function Recovery() {
   return (
     <AppShell>
       <p className="font-heading mb-6 text-[28px] font-bold text-deep">If you lose your device</p>
-      <div className="flex gap-8">
-        <div className="flex w-[620px] flex-col gap-4">
+      <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
+        <div className="flex w-full flex-col gap-4 lg:w-[620px]">
           <p className="w-full text-[15px] text-mute">Any 2 of your 3 guardians can restore access after 48 hours.</p>
           <div className="flex w-full flex-col">
             <ListRow title="Guardian 1" sub="Qeel wallet" value="Ready" />

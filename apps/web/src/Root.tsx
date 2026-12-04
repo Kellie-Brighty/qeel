@@ -1,6 +1,8 @@
-import { Route, Routes } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { LandingPage } from './landing/LandingPage.js';
 import { WalletContext, useWalletOnboardingState } from './app/walletState.js';
+import { SignedInContext, useSignedInState } from './app/signedInState.js';
 import { Welcome } from './app/screens/Welcome.js';
 import { Secure } from './app/screens/Secure.js';
 import { Backup } from './app/screens/Backup.js';
@@ -31,11 +33,22 @@ import { Settings, Security, Notifications, ChangeKey, RemoveWallet } from './ap
 // nav, not a page load. (Previously these were two separate Vite entries,
 // kept apart so the landing bundle could never import key-handling code —
 // overridden per your explicit call to merge into one bundle/SPA.)
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+  useLayoutEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+}
+
 export function Root() {
   const wallet = useWalletOnboardingState();
+  const signedIn = useSignedInState();
 
   return (
     <WalletContext.Provider value={wallet}>
+    <SignedInContext.Provider value={signedIn}>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingPage />} />
 
@@ -76,6 +89,7 @@ export function Root() {
         <Route path="/app/settings/change-key" element={<ChangeKey />} />
         <Route path="/app/settings/remove" element={<RemoveWallet />} />
       </Routes>
+    </SignedInContext.Provider>
     </WalletContext.Provider>
   );
 }

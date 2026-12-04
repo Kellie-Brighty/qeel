@@ -15,7 +15,7 @@ export function AddGuardian() {
   const valid = /^0x[0-9a-fA-F]{40}$/.test(address.trim());
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">Add a guardian</p>
         <InfoCard>
           <label className="flex flex-col gap-2 text-[12px] text-mute">

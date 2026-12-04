@@ -8,7 +8,7 @@ export function Activity() {
   const navigate = useNavigate();
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">Activity</p>
         <div className="flex w-full flex-col">
           <ListRow title="Received" sub="Today · Elysium" value="+$20.00" />

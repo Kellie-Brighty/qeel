@@ -30,6 +30,10 @@ export function ConfirmWords() {
           setAttempt(e.target.value);
           setError(false);
         }}
+        autoComplete="off"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
       />
       {error ? <p className="w-full text-[13px] text-[#a8321f]">That doesn't match. Try again.</p> : null}
       <ButtonPrimary full onClick={onConfirm}>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AppShell } from '../components/AppShell.js';
 import { ButtonPrimary, ButtonSecondary } from '../components/Button.js';
 import { Toast } from '../components/Toast.js';
+import { copyText } from '../copyText.js';
 
 // Sample address shown in the Figma design; replace with the real wallet address.
 const ADDRESS_LABEL = '0x4Bd2…A0f9';
@@ -18,12 +19,7 @@ export function Receive() {
   }, [copied]);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(ADDRESS_LABEL);
-    } catch {
-      /* clipboard unavailable: still show feedback in this sample build */
-    }
-    setCopied(true);
+    if (await copyText(ADDRESS_LABEL)) setCopied(true);
   };
   const share = () => {
     if (navigator.share) void navigator.share({ text: ADDRESS_LABEL }).catch(() => {});
@@ -32,7 +28,7 @@ export function Receive() {
 
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">Receive</p>
         <p className="w-full text-[15px] text-mute">Same address on BNB Smart Chain and Elysium.</p>
         <div className="flex w-full flex-col items-center gap-2 rounded-[22px] bg-foam p-5">

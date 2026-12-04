@@ -7,7 +7,8 @@
     "./keys": "./src/keys.ts",
     "./signing": "./src/signing.ts",
     "./storage": "./src/storage.ts",
-    "./userop": "./src/userop.ts"
+    "./userop": "./src/userop.ts",
+    "./pubkeyExpand": "./src/pubkeyExpand.ts"
   },
   "scripts": {
     "test": "vitest run",

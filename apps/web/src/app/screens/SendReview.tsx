@@ -13,7 +13,7 @@ export function SendReview() {
       <CardTitle>Check before sending</CardTitle>
       <div className="flex w-full flex-col gap-2 rounded-[22px] bg-foam p-5">
         <p className="text-[12px] text-mute">You send</p>
-        <p className="font-heading text-[56px] font-bold text-deep">{tx.amount} {tx.symbol}</p>
+        <p className="font-heading text-[40px] font-bold text-deep sm:text-[56px]">{tx.amount} {tx.symbol}</p>
       </div>
       <div className="flex w-full flex-col">
         <ListRow title="To" sub={`${tx.to} · new address`} value="" />

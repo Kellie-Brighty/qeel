@@ -6,9 +6,9 @@ import { ListRow } from '../components/ListRow.js';
 export function TransactionDetail() {
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">Sent</p>
-        <p className="font-heading w-full text-[56px] font-bold text-deep">-15.00 USDT</p>
+        <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">-15.00 USDT</p>
         <div className="flex w-full flex-col">
           <ListRow title="To" sub="0x7a3F…91cE (sample)" value="" />
           <ListRow title="Network" sub="BNB Smart Chain" value="" />

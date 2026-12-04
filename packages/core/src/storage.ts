@@ -41,13 +41,17 @@ async function importAesKey(unlockKey: Uint8Array): Promise<CryptoKey> {
   if (unlockKey.length !== 32) {
     throw new Error('unlock key must be 32 bytes');
   }
-  return crypto.subtle.importKey('raw', unlockKey, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  // TS 5.7+'s lib.dom.d.ts makes TypedArrays generic over their buffer type
+  // (Uint8Array<ArrayBufferLike> isn't assignable to BufferSource's
+  // ArrayBufferView<ArrayBuffer>) — a type-only mismatch, not a real one;
+  // WebCrypto accepts any Uint8Array at runtime regardless of this generic.
+  return crypto.subtle.importKey('raw', unlockKey as BufferSource, 'AES-GCM', false, ['encrypt', 'decrypt']);
 }
 
 export async function encryptSeed(seed: Uint8Array, unlockKey: Uint8Array): Promise<Uint8Array> {
   const key = await importAesKey(unlockKey);
   const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
-  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, seed));
+  const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, seed as BufferSource));
   const packed = new Uint8Array(iv.length + ciphertext.length);
   packed.set(iv, 0);
   packed.set(ciphertext, iv.length);
@@ -58,7 +62,7 @@ export async function decryptSeed(packed: Uint8Array, unlockKey: Uint8Array): Pr
   const key = await importAesKey(unlockKey);
   const iv = packed.slice(0, IV_LENGTH);
   const ciphertext = packed.slice(IV_LENGTH);
-  const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+  const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext as BufferSource);
   return new Uint8Array(plaintext);
 }
 

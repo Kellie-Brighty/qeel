@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { OnboardingCard, CardTitle, CardBody } from '../components/OnboardingCard.js';
 import { ButtonPrimary, ButtonSecondary } from '../components/Button.js';
 import { Toast } from '../components/Toast.js';
+import { copyText } from '../copyText.js';
 import { useWallet } from '../walletState.js';
 
 // "09 Show words" (node 4:927) — the actual 24 words, revealed.
@@ -20,12 +21,7 @@ export function ShowWords() {
 
   const copyAll = async () => {
     if (!phrase) return;
-    try {
-      await navigator.clipboard.writeText(phrase);
-    } catch {
-      /* clipboard unavailable */
-    }
-    setCopied(true);
+    if (await copyText(phrase)) setCopied(true);
   };
 
   return (

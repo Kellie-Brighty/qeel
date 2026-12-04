@@ -13,7 +13,7 @@ export function ChooseAsset() {
   const navigate = useNavigate();
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">What do you want to send?</p>
         <div className="flex w-full flex-col">
           {ASSETS.map((a) => (

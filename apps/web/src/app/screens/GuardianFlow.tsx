@@ -38,7 +38,7 @@ export function RecoveryWaiting() {
       </div>
       <InfoCard>
         <p className="w-full text-[12px] text-mute">Time left</p>
-        <p className="font-heading w-full text-[56px] font-bold text-deep">47h 12m</p>
+        <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">47h 12m</p>
         <p className="w-full text-[12px] text-mute">Sample</p>
       </InfoCard>
       <ButtonSecondary full onClick={() => navigate('/onboarding')}>Close</ButtonSecondary>
@@ -75,7 +75,7 @@ export function RecoveryAlert() {
         <CardBody danger>Someone asked to take over this wallet.</CardBody>
         <InfoCard>
           <p className="w-full text-[12px] text-mute">Takes effect in</p>
-          <p className="font-heading w-full text-[56px] font-bold text-deep">47h 58m</p>
+          <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">47h 58m</p>
           <p className="w-full text-[12px] text-mute">Sample</p>
         </InfoCard>
         <ButtonPrimary full onClick={() => navigate('/app')}>Cancel recovery</ButtonPrimary>

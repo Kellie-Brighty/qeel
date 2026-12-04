@@ -8,9 +8,9 @@ export function AssetDetail() {
   const navigate = useNavigate();
   return (
     <AppShell>
-      <div className="flex w-[560px] flex-col gap-4">
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">USDT</p>
-        <p className="font-heading w-full text-[56px] font-bold text-deep">100.00</p>
+        <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">100.00</p>
         <p className="w-full text-[15px] text-mute">BNB Smart Chain · sample</p>
         <ButtonPrimary full onClick={() => navigate('/app/send')}>Send</ButtonPrimary>
         <ButtonSecondary full onClick={() => navigate('/app/receive')}>Receive</ButtonSecondary>

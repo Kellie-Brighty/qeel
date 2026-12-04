@@ -1,9 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 // Pixel values from Figma (EXI6JHGPkywtzvNzGAtcLQ, "L1 Landing"): mobile
-// frame 17:2347, desktop frame 17:620. Desktop shows the four links as one
-// line of text; built here as real <a> elements for accessibility (per
-// craft.md: real links even in a static mockup), same color/size/spacing.
+// frame 17:2347, desktop frame 17:620.
 const NAV_LINKS = [
   { href: '#why', label: 'Why now' },
   { href: '#seal', label: 'Try the seal' },
@@ -12,15 +11,23 @@ const NAV_LINKS = [
 ];
 
 export function Header() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return (
     <nav
       aria-label="Primary"
-      className="relative flex items-center justify-between p-6 lg:px-[120px] lg:py-6"
+      className="relative z-30 flex items-center justify-between p-6 lg:px-[120px] lg:py-6"
     >
       <b className="font-heading text-[28px] leading-[1.06] text-text">Qeel</b>
-      {/* Desktop: full link list, matches Figma exactly. Mobile: Figma shows
-          a "Menu" label (implying a nav drawer not yet designed) — shown as
-          static text for now rather than built in without a design for it. */}
       <div className="hidden items-center gap-8 text-[15px] text-biolume lg:flex">
         {NAV_LINKS.map((link) => (
           <a key={link.href} href={link.href}>
@@ -31,8 +38,33 @@ export function Header() {
       </div>
       <div className="flex items-center gap-4 lg:hidden">
         <LaunchAppButton compact />
-        <span className="text-[15px] text-biolume">Menu</span>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="mobile-landing-menu"
+          onClick={() => setOpen((v) => !v)}
+          className="cursor-pointer text-[15px] text-biolume"
+        >
+          {open ? 'Close' : 'Menu'}
+        </button>
       </div>
+      {open ? (
+        <div
+          id="mobile-landing-menu"
+          className="absolute inset-x-0 top-full z-30 flex flex-col gap-1 border-y border-white/10 bg-abyss/95 px-6 py-4 backdrop-blur-md lg:hidden"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              className="rounded-xl py-3 text-[16px] font-medium text-biolume transition-colors hover:text-text"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      ) : null}
     </nav>
   );
 }

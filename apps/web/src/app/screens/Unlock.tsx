@@ -10,7 +10,7 @@ export function Unlock() {
   const navigate = useNavigate();
   return (
     <OnboardingCard>
-      <CardTitle>Unlock Qeel</CardTitle>
+      <CardTitle>Welcome back</CardTitle>
       <CardBody>Face or fingerprint unlock isn't available on this device yet.</CardBody>
       <ButtonSecondary full onClick={() => navigate('/onboarding/passphrase')}>
         Use passphrase

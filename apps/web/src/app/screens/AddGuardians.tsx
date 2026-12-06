@@ -12,8 +12,8 @@ export function AddGuardians() {
 
   return (
     <OnboardingCard step="Step 3 of 3">
-      <CardTitle>Add guardians</CardTitle>
-      <CardBody>Two of three guardians can recover your wallet after a 48-hour wait.</CardBody>
+      <CardTitle>Pick people you trust</CardTitle>
+      <CardBody>Any 2 of 3 can help you back in. They need Qeel.</CardBody>
       <div className="flex w-full flex-col gap-2">
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex w-full items-center justify-between rounded-[22px] bg-foam p-5 text-[15px]">

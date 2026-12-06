@@ -28,7 +28,7 @@ export function ShowWords() {
     <>
       <OnboardingCard step="Step 2 of 3">
         <CardTitle>Your 24 words</CardTitle>
-        <CardBody>Write these down in order. You will confirm them next.</CardBody>
+        <CardBody>Write them on paper, in order. No screenshots.</CardBody>
         <div className="grid w-full grid-cols-3 gap-2">
           {words.map((word, i) => (
             <div key={word + i} className="rounded-[10px] bg-foam px-3 py-2.5 text-center text-[12px] text-deep">

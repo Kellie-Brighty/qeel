@@ -20,6 +20,10 @@ const QUESTIONS = [
     q: 'Can I use it today?',
     a: 'Not yet. It is in development and has not been audited.',
   },
+  {
+    q: 'Why does it cost more to use?',
+    a: 'Checking a post-quantum signature takes far more computation than a normal one: about $4 instead of a few cents, at today’s gas prices. You pay it per transaction, not to hold funds.',
+  },
 ];
 
 export function FAQ() {

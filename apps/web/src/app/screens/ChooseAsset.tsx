@@ -20,9 +20,10 @@ export function ChooseAsset() {
         <div className="flex w-full flex-col">
           <button type="button" className="text-left" onClick={() => navigate('/app/send')}>
             <ListRow
+              icon="/app-icons/bnb.svg"
               title="BNB"
               sub={CHAINS[ACTIVE_CHAIN].displayName}
-              value={wei === null ? '—' : `${Number(formatEther(wei)).toFixed(4)} BNB`}
+              value={address === null ? 'Locked' : `${Number(formatEther(wei ?? 0n)).toFixed(4)} BNB`}
             />
           </button>
         </div>

@@ -35,6 +35,7 @@ export function Activity() {
                 onClick={() => navigate('/app/activity/detail', { state: { tx, received } })}
               >
                 <ListRow
+                  icon="/app-icons/bnb.svg"
                   title={received ? 'Received' : 'Sent'}
                   sub={new Date(Number(tx.timeStamp) * 1000).toLocaleString()}
                   value={`${received ? '+' : '-'}${Number(formatEther(BigInt(tx.value))).toFixed(4)} BNB`}

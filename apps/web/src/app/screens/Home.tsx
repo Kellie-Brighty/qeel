@@ -28,7 +28,13 @@ export function Home() {
           <div className="flex flex-col gap-2 rounded-[22px] bg-deep p-5 lg:gap-2.5 lg:p-7">
             <p className="text-[12px] text-foam">Your money</p>
             <p className="font-heading text-[44px] font-bold text-white sm:text-[56px]">
-              {balanceLoading || usdValue === null ? '—' : `$${usdValue.toFixed(2)}`}
+              {address === null ? (
+                <span className="text-[20px] font-normal text-foam">Unlock your wallet to see your balance.</span>
+              ) : balanceLoading ? (
+                'Loading...'
+              ) : (
+                `$${(usdValue ?? 0).toFixed(2)}`
+              )}
             </p>
           </div>
           <div className="flex gap-3">
@@ -45,9 +51,10 @@ export function Home() {
           <div className="flex flex-col">
             <button type="button" className="text-left" onClick={() => navigate('/app/assets/usdt')}>
               <ListRow
+                icon="/app-icons/bnb.svg"
                 title="BNB"
                 sub={CHAINS[ACTIVE_CHAIN].displayName}
-                value={wei === null ? '—' : `${Number(formatEther(wei)).toFixed(4)} BNB`}
+                value={address === null ? 'Locked' : `${Number(formatEther(wei ?? 0n)).toFixed(4)} BNB`}
               />
             </button>
           </div>
@@ -75,6 +82,7 @@ export function Home() {
               transactions.slice(0, 3).map((tx) => (
                 <ListRow
                   key={tx.hash}
+                  icon="/app-icons/bnb.svg"
                   title={tx.to.toLowerCase() === address?.toLowerCase() ? 'Received' : 'Sent'}
                   sub={`${tx.hash.slice(0, 10)}...`}
                   value={`${Number(formatEther(BigInt(tx.value))).toFixed(4)} BNB`}

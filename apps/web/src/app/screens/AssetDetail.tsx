@@ -20,7 +20,7 @@ export function AssetDetail() {
       <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">BNB</p>
         <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">
-          {wei === null ? '—' : Number(formatEther(wei)).toFixed(4)}
+          {address === null ? 'Locked' : Number(formatEther(wei ?? 0n)).toFixed(4)}
         </p>
         <p className="w-full text-[15px] text-mute">{CHAINS[ACTIVE_CHAIN].displayName}</p>
         <ButtonPrimary full onClick={() => navigate('/app/send')}>Send</ButtonPrimary>
@@ -34,6 +34,7 @@ export function AssetDetail() {
             transactions.slice(0, 5).map((tx) => (
               <ListRow
                 key={tx.hash}
+                icon="/app-icons/bnb.svg"
                 title={tx.to.toLowerCase() === address?.toLowerCase() ? 'Received' : 'Sent'}
                 sub={new Date(Number(tx.timeStamp) * 1000).toLocaleDateString()}
                 value={`${Number(formatEther(BigInt(tx.value))).toFixed(4)}`}

@@ -8,7 +8,7 @@ const SIDEBAR_NAV = [
   { to: '/app', label: 'Home' },
   { to: '/app/send', label: 'Send' },
   { to: '/app/receive', label: 'Receive' },
-  { to: '/app/activity', label: 'Activity' },
+  // { to: '/app/activity', label: 'Activity' }, // Activity history isn't working right now — hidden until it is.
   { to: '/app/recovery', label: 'Recovery' },
   { to: '/app/settings', label: 'Settings' },
 ];
@@ -16,7 +16,7 @@ const SIDEBAR_NAV = [
 // Mobile "Nav/Tab bar" (node 4:139): 4 primary tabs inside a 60px foam pill.
 const MOBILE_TABS = [
   { to: '/app', label: 'Home' },
-  { to: '/app/activity', label: 'Activity' },
+  // { to: '/app/activity', label: 'Activity' }, // Activity history isn't working right now — hidden until it is.
   { to: '/app/recovery', label: 'Recovery' },
   { to: '/app/settings', label: 'Settings' },
 ];

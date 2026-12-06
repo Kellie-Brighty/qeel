@@ -36,7 +36,7 @@ export function AllSet() {
   return (
     <OnboardingCard>
       <CardTitle>All set.</CardTitle>
-      <CardBody>Your wallet is ready on BNB Smart Chain and Elysium.</CardBody>
+      <CardBody>Your wallet is ready on BNB Smart Chain.</CardBody>
       {error ? <p className="w-full text-[13px] text-[#a8321f]">{error}</p> : null}
       <ButtonPrimary full disabled={saving} onClick={onContinue}>
         {saving ? 'Saving...' : 'Go to my wallet'}

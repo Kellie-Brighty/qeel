@@ -18,7 +18,7 @@ export default defineConfig({
       manifest: {
         name: 'Qeel',
         short_name: 'Qeel',
-        description: 'Post-quantum smart wallet for BNB Smart Chain and Elysium.',
+        description: 'Post-quantum smart wallet for BNB Smart Chain.',
         theme_color: '#061617',
         background_color: '#061617',
         display: 'standalone',

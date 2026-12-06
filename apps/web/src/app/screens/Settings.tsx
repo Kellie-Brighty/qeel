@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell.js';
 import { ButtonPrimary, ButtonSecondary } from '../components/Button.js';
-import { InfoCard } from '../components/InfoCard.js';
 import { ListRow } from '../components/ListRow.js';
 import { CardBody, CardTitle, OnboardingCard } from '../components/OnboardingCard.js';
-import { Toast } from '../components/Toast.js';
 import { useSignedIn } from '../signedInState.js';
 import { deriveAccount } from '../onchain.js';
 import { ACTIVE_CHAIN } from '../chains.js';
@@ -41,12 +39,12 @@ export function Settings() {
             <ListRow title="Backup" sub="24 words" value="Not done" />
           </button>
           <button type="button" className="text-left" onClick={() => navigate('/app/recovery')}>
-            <ListRow title="Recovery" sub="Guardians" value="2 of 3" />
+            <ListRow title="Recovery" sub="Guardians" value="Coming soon" />
           </button>
           <button type="button" className="text-left" onClick={() => navigate('/app/settings/notifications')}>
-            <ListRow title="Notifications" sub="Alerts" value="On" />
+            <ListRow title="Notifications" sub="Alerts" value="Coming soon" />
           </button>
-          <ListRow title="Networks" sub="BSC, Elysium" value="›" />
+          <ListRow title="Networks" sub="BNB Smart Chain" value="›" />
           <ListRow title="Help" sub="Guides" value="›" />
           <button type="button" className="text-left" onClick={copyDeployKey}>
             <ListRow title="Copy deploy key (debug)" sub="Public key only — not secret" value={copied ? 'Copied' : '›'} />
@@ -92,7 +90,7 @@ export function Security() {
             <ListRow title="Auto-lock" sub="After inactivity" value={AUTO_LOCK_OPTIONS[autoLockIdx]} />
           </button>
           <button type="button" className="text-left" onClick={() => navigate('/app/settings/change-key')}>
-            <ListRow title="Change wallet key" sub="Both networks" value="›" />
+            <ListRow title="Change wallet key" sub="Key rotation" value="Coming soon" />
           </button>
           <button type="button" className="text-left" onClick={() => navigate('/app/settings/remove')}>
             <ListRow title="Remove from device" sub="Needs your backup" value="›" />
@@ -103,61 +101,31 @@ export function Security() {
   );
 }
 
-// "34 Notifications" (node 4:1553), pulled from Figma.
-// TODO: wire POST /alerts/subscribe and /alerts/unsubscribe on Save.
+// "34 Notifications" (node 4:1553). Not wired to a real alert sender yet
+// (apps/api's watcher only logs server-side) — gated rather than shipping
+// toggles that look saved but do nothing.
 export function Notifications() {
-  const [recovery, setRecovery] = useState(true);
-  const [received, setReceived] = useState(true);
-  const [sent, setSent] = useState(false);
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    if (!saved) return;
-    const t = setTimeout(() => setSaved(false), 3000);
-    return () => clearTimeout(t);
-  }, [saved]);
-
   return (
     <AppShell>
       <div className="flex w-full max-w-[560px] flex-col gap-4">
-        <p className="font-heading w-full text-[28px] font-bold text-deep">Alerts</p>
-        <div className="flex w-full flex-col">
-          <button type="button" className="text-left" onClick={() => setRecovery((v) => !v)}>
-            <ListRow title="Recovery requests" sub="Strongly advised" value={recovery ? 'On' : 'Off'} />
-          </button>
-          <button type="button" className="text-left" onClick={() => setReceived((v) => !v)}>
-            <ListRow title="Money received" sub="Push" value={received ? 'On' : 'Off'} />
-          </button>
-          <button type="button" className="text-left" onClick={() => setSent((v) => !v)}>
-            <ListRow title="Money sent" sub="Push" value={sent ? 'On' : 'Off'} />
-          </button>
-        </div>
-        <ButtonPrimary full onClick={() => setSaved(true)}>
-          Save
-        </ButtonPrimary>
+        <p className="font-heading w-full text-[28px] font-bold text-deep">Coming soon</p>
+        <p className="w-full text-[15px] text-mute">Alerts aren't live yet.</p>
       </div>
-      {saved ? <Toast title="Saved" sub="Your alerts are updated." dot="#4f6b2f" /> : null}
     </AppShell>
   );
 }
 
-// "35 Change key" (node 4:1594), pulled from Figma.
-// TODO: trigger key rotation on both chains and re-encrypt the persisted vault.
+// "35 Change key" (node 4:1594). Key rotation isn't implemented yet — gated
+// rather than a "Continue" that doesn't actually rotate anything.
 export function ChangeKey() {
   const navigate = useNavigate();
   return (
     <AppShell>
       <div className="flex w-full max-w-[560px] flex-col gap-4">
-        <p className="font-heading w-full text-[28px] font-bold text-deep">Change your wallet key</p>
-        <p className="w-full text-[15px] text-mute">Use this if someone may have seen your words.</p>
-        <InfoCard tone="chip">
-          <p className="w-full text-[15px] text-deep">Both networks are updated. You get new words.</p>
-        </InfoCard>
-        <ButtonPrimary full onClick={() => navigate('/onboarding/backup')}>
-          Continue
-        </ButtonPrimary>
+        <p className="font-heading w-full text-[28px] font-bold text-deep">Coming soon</p>
+        <p className="w-full text-[15px] text-mute">Changing your wallet key isn't live yet.</p>
         <ButtonSecondary full onClick={() => navigate('/app/settings/security')}>
-          Cancel
+          Back
         </ButtonSecondary>
       </div>
     </AppShell>

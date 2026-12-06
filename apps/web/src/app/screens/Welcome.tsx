@@ -13,7 +13,7 @@ export function Welcome() {
           Built for tomorrow.
         </p>
         <p className="text-[15px] text-foam">
-          A wallet built to resist tomorrow's computers. Works on BNB Smart Chain and Elysium.
+          A wallet built to resist tomorrow's computers. Works on BNB Smart Chain.
         </p>
         <div className="flex-1 lg:hidden" />
         <ButtonPrimary onClick={() => navigate('/onboarding/secure')}>Create my wallet</ButtonPrimary>

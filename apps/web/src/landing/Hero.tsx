@@ -14,7 +14,7 @@ export function Hero() {
 
       <p className="max-w-[350px] text-[19px] leading-[1.5] text-muted lg:max-w-[560px]">
         A wallet that signs with post-quantum cryptography, for BNB Smart
-        Chain and Elysium.
+        Chain.
       </p>
 
       <a

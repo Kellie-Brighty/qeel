@@ -1,5 +1,5 @@
 const TICKER_TEXT =
-  'ML-DSA-44 · FIPS 204 · Lattice signatures · BNB Smart Chain · Elysium · In development · ';
+  'ML-DSA-44 · FIPS 204 · Lattice signatures · BNB Smart Chain · In development · ';
 
 export function Ticker() {
   return (

@@ -11,7 +11,7 @@ export function Footer() {
         Seal it for the long run.
       </h2>
       <p className="relative text-[15px] leading-[1.5] text-muted">
-        Qeel &middot; BNB Smart Chain and Elysium &middot; In development
+        Qeel &middot; BNB Smart Chain &middot; In development
       </p>
     </footer>
   );

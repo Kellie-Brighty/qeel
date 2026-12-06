@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useState } from 'react';
 import { parseEther, type Address } from 'viem';
-import { deriveAccount, submitExecute, type SubmitResult } from './onchain.js';
+import { deriveAccount, quoteExecute, submitExecute, type ExecuteQuote, type SubmitResult } from './onchain.js';
 import type { ChainName } from './chains.js';
 
 export interface SendDraft {
@@ -10,6 +10,8 @@ export interface SendDraft {
 
 export type SendStatus = 'idle' | 'submitting' | 'success' | 'error';
 
+export type QuoteStatus = 'idle' | 'loading' | 'ready' | 'error';
+
 export interface SendState {
   draft: SendDraft;
   setDraft: (draft: SendDraft) => void;
@@ -18,6 +20,13 @@ export interface SendState {
   result: SubmitResult | null;
   submit: (seed: Uint8Array, chain: ChainName) => Promise<void>;
   reset: () => void;
+  /** The real network-fee estimate shown on the review screen, before the
+   * user commits — not a guess: the same bundler gas estimation `submit`
+   * itself uses, just run without signing or sending. */
+  quote: ExecuteQuote | null;
+  quoteStatus: QuoteStatus;
+  quoteError: string | null;
+  fetchQuote: (seed: Uint8Array, chain: ChainName) => Promise<void>;
 }
 
 export function useSendState(): SendState {
@@ -25,6 +34,31 @@ export function useSendState(): SendState {
   const [status, setStatus] = useState<SendStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SubmitResult | null>(null);
+  const [quote, setQuote] = useState<ExecuteQuote | null>(null);
+  const [quoteStatus, setQuoteStatus] = useState<QuoteStatus>('idle');
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+
+  const fetchQuote = useCallback(
+    async (seed: Uint8Array, chain: ChainName) => {
+      setQuoteStatus('loading');
+      setQuoteError(null);
+      try {
+        const { address } = await deriveAccount(seed, chain);
+        if (address.toLowerCase() === draft.to.toLowerCase()) {
+          throw new Error("You can't send to your own address.");
+        }
+        const value = parseEther(draft.amountBnb as `${number}`);
+        const q = await quoteExecute(seed, chain, draft.to as Address, value, '0x');
+        setQuote(q);
+        setQuoteStatus('ready');
+      } catch (err) {
+        setQuote(null);
+        setQuoteStatus('error');
+        setQuoteError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [draft],
+  );
 
   const submit = useCallback(
     async (seed: Uint8Array, chain: ChainName) => {
@@ -53,9 +87,12 @@ export function useSendState(): SendState {
     setStatus('idle');
     setError(null);
     setResult(null);
+    setQuote(null);
+    setQuoteStatus('idle');
+    setQuoteError(null);
   }, []);
 
-  return { draft, setDraft, status, error, result, submit, reset };
+  return { draft, setDraft, status, error, result, submit, reset, quote, quoteStatus, quoteError, fetchQuote };
 }
 
 export const SendContext = createContext<SendState | null>(null);

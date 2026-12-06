@@ -21,6 +21,20 @@ const RECOVERY_ABI = [
 
 const SALT = 0n;
 
+// ML-DSA-44 signature verification alone measures ~8.1M gas in forge's gas
+// report (validateUserOp), and first-time account deployment adds another
+// ~6.7M (createAccount) — both come out of this same budget during the
+// ERC-4337 validation phase. 15M left too little real-world margin and
+// tripped Alto's "AA26 over verificationGasLimit" (Alto's own
+// --simulation-verification-gas-limit must also be raised to match).
+const DRAFT_GAS = (maxFeePerGas: bigint) => ({
+  callGasLimit: 500_000n,
+  verificationGasLimit: 30_000_000n,
+  preVerificationGas: 200_000n,
+  maxFeePerGas,
+  maxPriorityFeePerGas: maxFeePerGas,
+});
+
 function publicClientFor(chain: ChainName) {
   return createPublicClient({ transport: http(CHAINS[chain].rpcUrl) });
 }
@@ -85,6 +99,73 @@ export interface SubmitResult {
   success?: boolean;
 }
 
+export interface ExecuteQuote {
+  /** Estimated gas cost alone, in wei (not counting `value`). */
+  gasFeeWei: bigint;
+  /** gasFeeWei + value — what the account needs to hold in total. */
+  totalNeededWei: bigint;
+  balanceWei: bigint;
+  sufficient: boolean;
+  /** True when this call would also pay to deploy the account (first
+   * send from a brand-new address) — the main reason gas can look high. */
+  willDeploy: boolean;
+}
+
+/**
+ * Same estimation path as `submitExecute`, without signing or submitting —
+ * so the UI can show the real gas cost and catch "not enough funds" before
+ * the user commits to a send, not after. Re-run right before submitting,
+ * since gas price and nonce can both drift between a quote and a submit.
+ */
+export async function quoteExecute(
+  seed: Uint8Array,
+  chain: ChainName,
+  target: Address,
+  value: bigint,
+  data: `0x${string}`,
+): Promise<ExecuteQuote> {
+  const publicClient = publicClientFor(chain);
+  const { address, expandedPubkey } = await deriveAccount(seed, chain);
+  const deployed = await isDeployed(address, chain);
+
+  const nonce = await publicClient.readContract({
+    address: ENTRY_POINT_V07,
+    abi: ENTRY_POINT_ABI,
+    functionName: 'getNonce',
+    args: [address, 0n],
+  });
+  const callData = encodeFunctionData({ abi: ACCOUNT_ABI, functionName: 'execute', args: [target, value, data] });
+  const gasPrice = await publicClient.getGasPrice();
+  const maxFeePerGas = gasPrice * 3n;
+
+  const factoryFields: Pick<UnsignedUserOperation, 'factory' | 'factoryData'> = deployed
+    ? {}
+    : {
+        factory: CHAINS[chain].factoryAddress,
+        factoryData: encodeFunctionData({ abi: FACTORY_ABI, functionName: 'createAccount', args: [expandedPubkey, SALT] }),
+      };
+
+  const draft = buildAndSignUserOp(
+    { sender: address, nonce, callData, ...factoryFields, ...DRAFT_GAS(maxFeePerGas) },
+    seed.slice(),
+    chain === 'bsc-mainnet' ? 56 : 97,
+  );
+
+  const estimate = (await bundlerRpc(chain, 'eth_estimateUserOperationGas', [
+    toRpcUserOp(draft.userOperation),
+    ENTRY_POINT_V07,
+  ])) as Record<string, `0x${string}`>;
+
+  const margin = (hex: `0x${string}`) => (BigInt(hex) * 13n) / 10n;
+  const gasFeeWei =
+    (margin(estimate.callGasLimit) + margin(estimate.verificationGasLimit) + margin(estimate.preVerificationGas)) *
+    maxFeePerGas;
+  const totalNeededWei = gasFeeWei + value;
+  const balanceWei = await publicClient.getBalance({ address });
+
+  return { gasFeeWei, totalNeededWei, balanceWei, sufficient: balanceWei >= totalNeededWei, willDeploy: !deployed };
+}
+
 /**
  * Builds, signs (via buildAndSignUserOp, reusing `seed` — never persisted,
  * only ever held in memory while unlocked), estimates real gas from the
@@ -124,19 +205,11 @@ export async function submitExecute(
         factoryData: encodeFunctionData({ abi: FACTORY_ABI, functionName: 'createAccount', args: [expandedPubkey, SALT] }),
       };
 
-  // ML-DSA-44 signature verification alone measures ~8.1M gas in forge's
-  // gas report (validateUserOp), and first-time account deployment adds
-  // another ~6.7M (createAccount) — both come out of this same budget
-  // during the ERC-4337 validation phase. 15M left too little real-world
-  // margin and tripped Alto's "AA26 over verificationGasLimit".
-  const draftGas = {
-    callGasLimit: 500_000n,
-    verificationGasLimit: 30_000_000n,
-    preVerificationGas: 200_000n,
-    maxFeePerGas,
-    maxPriorityFeePerGas: maxFeePerGas,
-  };
-  const draft = buildAndSignUserOp({ sender: address, nonce, callData, ...factoryFields, ...draftGas }, seed.slice(), chain === 'bsc-mainnet' ? 56 : 97);
+  const draft = buildAndSignUserOp(
+    { sender: address, nonce, callData, ...factoryFields, ...DRAFT_GAS(maxFeePerGas) },
+    seed.slice(),
+    chain === 'bsc-mainnet' ? 56 : 97,
+  );
 
   const estimate = (await bundlerRpc(chain, 'eth_estimateUserOperationGas', [
     toRpcUserOp(draft.userOperation),

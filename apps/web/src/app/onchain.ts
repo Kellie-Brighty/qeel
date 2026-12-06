@@ -35,6 +35,13 @@ const DRAFT_GAS = (maxFeePerGas: bigint) => ({
   maxPriorityFeePerGas: maxFeePerGas,
 });
 
+// Alto's own eth_estimateUserOperationGas already pads its binary-search
+// result for safety — stacking our own +30% on top of that was taking a real
+// ~15-19M verification cost past the ~20-26M range that trips RPC nodes'
+// "gas limit too high" sanity caps. +10% is just headroom against gas price
+// drift between this estimate and the actual submit.
+const applyMargin = (hex: `0x${string}`) => (BigInt(hex) * 11n) / 10n;
+
 function publicClientFor(chain: ChainName) {
   return createPublicClient({ transport: http(CHAINS[chain].rpcUrl) });
 }
@@ -156,9 +163,10 @@ export async function quoteExecute(
     ENTRY_POINT_V07,
   ])) as Record<string, `0x${string}`>;
 
-  const margin = (hex: `0x${string}`) => (BigInt(hex) * 13n) / 10n;
   const gasFeeWei =
-    (margin(estimate.callGasLimit) + margin(estimate.verificationGasLimit) + margin(estimate.preVerificationGas)) *
+    (applyMargin(estimate.callGasLimit) +
+      applyMargin(estimate.verificationGasLimit) +
+      applyMargin(estimate.preVerificationGas)) *
     maxFeePerGas;
   const totalNeededWei = gasFeeWei + value;
   const balanceWei = await publicClient.getBalance({ address });
@@ -216,11 +224,10 @@ export async function submitExecute(
     ENTRY_POINT_V07,
   ])) as Record<string, `0x${string}`>;
 
-  const margin = (hex: `0x${string}`) => (BigInt(hex) * 13n) / 10n;
   const finalGas = {
-    callGasLimit: margin(estimate.callGasLimit),
-    verificationGasLimit: margin(estimate.verificationGasLimit),
-    preVerificationGas: margin(estimate.preVerificationGas),
+    callGasLimit: applyMargin(estimate.callGasLimit),
+    verificationGasLimit: applyMargin(estimate.verificationGasLimit),
+    preVerificationGas: applyMargin(estimate.preVerificationGas),
     maxFeePerGas,
     maxPriorityFeePerGas: maxFeePerGas,
   };
@@ -254,6 +261,19 @@ export async function submitExecute(
     if (receipt) return { userOpHash: sentHash, transactionHash: receipt.receipt.transactionHash, success: receipt.success };
   }
   return { userOpHash: sentHash };
+}
+
+/**
+ * Deploys the account on its own, via a no-op `execute(self, 0, '0x')` call,
+ * so the first *real* send isn't also paying the factory's ~6.7M gas on top
+ * of ML-DSA verification — a combined ~26.5M that some RPC nodes' own
+ * "gas limit too high" sanity caps reject outright (seen on both
+ * bsc-dataseed and Alchemy). Splitting it into its own tx keeps each one
+ * under that kind of cap. No-op if the account is already deployed.
+ */
+export async function activateAccount(seed: Uint8Array, chain: ChainName): Promise<SubmitResult> {
+  const { address } = await deriveAccount(seed, chain);
+  return submitExecute(seed, chain, address, 0n, '0x');
 }
 
 export function encodeProposeGuardianChange(guardians: [Address, Address, Address]): `0x${string}` {

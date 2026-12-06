@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useState } from 'react';
 import { parseEther, type Address } from 'viem';
-import { deriveAccount, quoteExecute, submitExecute, type ExecuteQuote, type SubmitResult } from './onchain.js';
+import { activateAccount, deriveAccount, isDeployed, quoteExecute, submitExecute, type ExecuteQuote, type SubmitResult } from './onchain.js';
 import type { ChainName } from './chains.js';
 
 export interface SendDraft {
@@ -70,6 +70,10 @@ export function useSendState(): SendState {
           throw new Error("You can't send to your own address.");
         }
         const value = parseEther(draft.amountBnb as `${number}`);
+        if (!(await isDeployed(address, chain))) {
+          const activation = await activateAccount(seed, chain);
+          if (activation.success === false) throw new Error('Could not activate your wallet account.');
+        }
         const r = await submitExecute(seed, chain, draft.to as Address, value, '0x');
         setResult(r);
         setStatus(r.success === false ? 'error' : 'success');

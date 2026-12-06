@@ -7,12 +7,28 @@ import { ListRow } from '../components/ListRow.js';
 import { CardBody, CardTitle, OnboardingCard } from '../components/OnboardingCard.js';
 import { Toast } from '../components/Toast.js';
 import { useSignedIn } from '../signedInState.js';
+import { deriveAccount } from '../onchain.js';
+import { ACTIVE_CHAIN } from '../chains.js';
 
 // "32 Settings" (node 4:1478), pulled from Figma. Sample status values until
 // the persisted seed vault (packages/core/src/storage.ts) is wired in.
 export function Settings() {
   const navigate = useNavigate();
-  const { lock } = useSignedIn();
+  const { lock, seed } = useSignedIn();
+  const [copied, setCopied] = useState(false);
+
+  // Temporary recovery-debug action: copies the PUBLIC expanded pubkey
+  // (never the seed) so a deploy tool can derive the right account address
+  // without ever re-typing the recovery phrase. Remove once the lost-phrase
+  // recovery is done.
+  async function copyDeployKey() {
+    if (!seed) return;
+    const { expandedPubkey } = await deriveAccount(seed, ACTIVE_CHAIN);
+    await navigator.clipboard.writeText(expandedPubkey);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 3000);
+  }
+
   return (
     <AppShell>
       <div className="flex w-full max-w-[560px] flex-col gap-4">
@@ -32,6 +48,9 @@ export function Settings() {
           </button>
           <ListRow title="Networks" sub="BSC, Elysium" value="›" />
           <ListRow title="Help" sub="Guides" value="›" />
+          <button type="button" className="text-left" onClick={copyDeployKey}>
+            <ListRow title="Copy deploy key (debug)" sub="Public key only — not secret" value={copied ? 'Copied' : '›'} />
+          </button>
         </div>
         <ButtonSecondary
           full

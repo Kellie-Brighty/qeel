@@ -124,9 +124,14 @@ export async function submitExecute(
         factoryData: encodeFunctionData({ abi: FACTORY_ABI, functionName: 'createAccount', args: [expandedPubkey, SALT] }),
       };
 
+  // ML-DSA-44 signature verification alone measures ~8.1M gas in forge's
+  // gas report (validateUserOp), and first-time account deployment adds
+  // another ~6.7M (createAccount) — both come out of this same budget
+  // during the ERC-4337 validation phase. 15M left too little real-world
+  // margin and tripped Alto's "AA26 over verificationGasLimit".
   const draftGas = {
     callGasLimit: 500_000n,
-    verificationGasLimit: 15_000_000n,
+    verificationGasLimit: 30_000_000n,
     preVerificationGas: 200_000n,
     maxFeePerGas,
     maxPriorityFeePerGas: maxFeePerGas,

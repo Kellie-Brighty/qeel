@@ -1,14 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { Address } from 'viem';
-import { API_BASE, type ChainName } from './chains.js';
-import { deriveAccount } from './onchain.js';
+import { ACTIVE_CHAIN, API_BASE, type ChainName } from './chains.js';
 import { useSignedIn } from './signedInState.js';
 
-// Single-chain MVP: no chain switcher in the UI yet, so every screen reads
-// from this one chain. Real money on every send/guardian-change once this
-// is 'bsc-mainnet' — flip back to 'bsc-testnet' for free testing, or build
-// a real chain-selector screen instead of a single hardcoded constant.
-export const ACTIVE_CHAIN: ChainName = 'bsc-mainnet';
+export { ACTIVE_CHAIN };
 
 export interface AccountInfo {
   address: Address | null;
@@ -16,35 +11,13 @@ export interface AccountInfo {
   error: string | null;
 }
 
-/** Derives the real account address from the unlocked seed. Memoized per
- * seed reference so it's not recomputed (NTT + rejection sampling) on
- * every render. */
-export function useAccountAddress(chain: ChainName = ACTIVE_CHAIN): AccountInfo {
-  const { seed } = useSignedIn();
-  const [state, setState] = useState<AccountInfo>({ address: null, loading: !!seed, error: null });
-
-  useEffect(() => {
-    if (!seed) {
-      setState({ address: null, loading: false, error: null });
-      return;
-    }
-    let cancelled = false;
-    setState((s) => ({ ...s, loading: true, error: null }));
-    deriveAccount(seed, chain)
-      .then(({ address }) => {
-        if (!cancelled) setState({ address, loading: false, error: null });
-      })
-      .catch((err) => {
-        if (!cancelled) setState({ address: null, loading: false, error: err instanceof Error ? err.message : String(err) });
-      });
-    return () => {
-      cancelled = true;
-    };
-    // `seed` is a Uint8Array identity, stable across re-renders while unlocked.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seed, chain]);
-
-  return state;
+/** The account address is derived once, at unlock time, in SignedInContext
+ * (see signedInState.ts) — not per screen. Recomputing the ML-DSA keygen +
+ * ExpandA math on every mount produced a visible "locked" flash whenever
+ * you navigated between screens. This just reads the cached result. */
+export function useAccountAddress(): AccountInfo {
+  const { address, addressLoading } = useSignedIn();
+  return { address, loading: addressLoading, error: null };
 }
 
 export interface Balance {

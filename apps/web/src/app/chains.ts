@@ -27,6 +27,12 @@ export const CHAINS: Record<ChainName, ChainInfo> = {
   },
 };
 
+// Single-chain MVP: no chain switcher in the UI yet, so every screen reads
+// from this one chain. Real money on every send/guardian-change once this
+// is 'bsc-mainnet' — flip back to 'bsc-testnet' for free testing, or build
+// a real chain-selector screen instead of a single hardcoded constant.
+export const ACTIVE_CHAIN: ChainName = 'bsc-mainnet';
+
 export function explorerTxUrl(chain: ChainName, hash: string): string {
   return `${CHAINS[chain].explorerBase}/tx/${hash}`;
 }

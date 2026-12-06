@@ -1,8 +1,11 @@
-import { createContext, useCallback, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { Address } from 'viem';
 import { deriveMLDSASeed, wipe } from '@qeel/core/keys';
 import { loadSeed, saveSeed } from '@qeel/core/storage';
 import { vaultStorage } from './storage/indexedDbAdapter.js';
 import { deriveUnlockKeyFromPassphrase, hasStoredSalt } from './storage/passphraseKey.js';
+import { deriveAccount } from './onchain.js';
+import { ACTIVE_CHAIN } from './chains.js';
 
 const SEED_PRESENCE_KEY = 'qeel-seed-v1'; // mirrors storage.ts's internal key, for a cheap "has a wallet?" check
 
@@ -10,6 +13,11 @@ export interface SignedInState {
   /** The derived ML-DSA-44 seed, held in memory only while unlocked. Never
    * written to storage in plaintext. */
   seed: Uint8Array | null;
+  /** Derived once per unlock (not per screen) — the ML-DSA keygen + ExpandA
+   * math is expensive enough that recomputing it on every screen mount
+   * produced a visible "locked" flash when navigating around the app. */
+  address: Address | null;
+  addressLoading: boolean;
   isUnlocked: boolean;
   /** Onboarding's last step: derives the real seed from the recovery
    * phrase, encrypts it with a passphrase-derived key, and stores it. */
@@ -25,6 +33,36 @@ export interface SignedInState {
 
 export function useSignedInState(): SignedInState {
   const [seed, setSeed] = useState<Uint8Array | null>(null);
+  const [address, setAddress] = useState<Address | null>(null);
+  const [addressLoading, setAddressLoading] = useState(false);
+
+  useEffect(() => {
+    if (!seed) {
+      setAddress(null);
+      setAddressLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setAddressLoading(true);
+    deriveAccount(seed, ACTIVE_CHAIN)
+      .then(({ address: derived }) => {
+        if (!cancelled) {
+          setAddress(derived);
+          setAddressLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAddress(null);
+          setAddressLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+    // `seed` is a Uint8Array identity, stable across re-renders while unlocked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seed]);
 
   const persistNewWallet = useCallback(async (mnemonic: string, passphrase: string) => {
     const derived = deriveMLDSASeed(mnemonic);
@@ -67,7 +105,17 @@ export function useSignedInState(): SignedInState {
     return present !== null;
   }, []);
 
-  return { seed, isUnlocked: seed !== null, persistNewWallet, unlockWithPassphrase, lock, removeWallet, hasStoredWallet };
+  return {
+    seed,
+    address,
+    addressLoading,
+    isUnlocked: seed !== null,
+    persistNewWallet,
+    unlockWithPassphrase,
+    lock,
+    removeWallet,
+    hasStoredWallet,
+  };
 }
 
 export const SignedInContext = createContext<SignedInState | null>(null);

@@ -6,28 +6,13 @@ import { ConfirmModal } from '../components/ConfirmModal.js';
 import { ListRow } from '../components/ListRow.js';
 import { CardBody, CardTitle, OnboardingCard } from '../components/OnboardingCard.js';
 import { useSignedIn } from '../signedInState.js';
-import { deriveAccount } from '../onchain.js';
-import { ACTIVE_CHAIN } from '../chains.js';
 
 // "32 Settings" (node 4:1478), pulled from Figma. Sample status values until
 // the persisted seed vault (packages/core/src/storage.ts) is wired in.
 export function Settings() {
   const navigate = useNavigate();
-  const { lock, seed } = useSignedIn();
-  const [copied, setCopied] = useState(false);
+  const { lock } = useSignedIn();
   const [confirmingLock, setConfirmingLock] = useState(false);
-
-  // Temporary recovery-debug action: copies the PUBLIC expanded pubkey
-  // (never the seed) so a deploy tool can derive the right account address
-  // without ever re-typing the recovery phrase. Remove once the lost-phrase
-  // recovery is done.
-  async function copyDeployKey() {
-    if (!seed) return;
-    const { expandedPubkey } = await deriveAccount(seed, ACTIVE_CHAIN);
-    await navigator.clipboard.writeText(expandedPubkey);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 3000);
-  }
 
   return (
     <AppShell>
@@ -46,10 +31,11 @@ export function Settings() {
           <button type="button" className="text-left" onClick={() => navigate('/app/settings/notifications')}>
             <ListRow title="Notifications" sub="Alerts" value="Coming soon" />
           </button>
-          <ListRow title="Networks" sub="BNB Smart Chain" value="›" />
-          <ListRow title="Help" sub="Guides" value="›" />
-          <button type="button" className="text-left" onClick={copyDeployKey}>
-            <ListRow title="Copy deploy key (debug)" sub="Public key only — not secret" value={copied ? 'Copied' : '›'} />
+          <button type="button" className="text-left" onClick={() => navigate('/app/settings/networks')}>
+            <ListRow title="Networks" sub="BNB Smart Chain" value="›" />
+          </button>
+          <button type="button" className="text-left" onClick={() => navigate('/app/settings/guides')}>
+            <ListRow title="Help" sub="Guides" value="›" />
           </button>
         </div>
         <ButtonSecondary full onClick={() => setConfirmingLock(true)}>
@@ -163,5 +149,46 @@ export function RemoveWallet() {
         {removing ? 'Removing...' : 'Remove anyway'}
       </ButtonSecondary>
     </OnboardingCard>
+  );
+}
+
+// Networks — BSC-only for now (see README's Phase 5 history for why).
+export function Networks() {
+  return (
+    <AppShell>
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
+        <p className="font-heading w-full text-[28px] font-bold text-deep">Networks</p>
+        <div className="flex w-full flex-col">
+          <ListRow title="BNB Smart Chain" sub="Chain ID 56" value="Active" />
+        </div>
+        <p className="w-full text-[13px] text-mute">Qeel runs on BNB Smart Chain only for now.</p>
+      </div>
+    </AppShell>
+  );
+}
+
+const GUIDE_TOPICS = [
+  { title: 'Sending BNB', body: 'Go to Send, enter an address and amount, then review the network fee before confirming. Every send is signed on-device with your post-quantum key.' },
+  { title: 'Receiving BNB', body: 'Share your address or QR code from Receive. Funds can be sent to it even while your wallet is locked.' },
+  { title: 'Your 24-word backup', body: 'This is the only way to restore your wallet if you lose this device. Write it down and store it somewhere safe — Qeel never stores it for you.' },
+  { title: 'Passphrase vs. recovery phrase', body: 'Your passphrase unlocks the wallet on this device. Your recovery phrase restores it on a new one. Losing the phrase with no working device means the wallet can’t be recovered.' },
+];
+
+// Help — static guide content. Real answers, not placeholder copy.
+export function Guides() {
+  return (
+    <AppShell>
+      <div className="flex w-full max-w-[560px] flex-col gap-4">
+        <p className="font-heading w-full text-[28px] font-bold text-deep">Guides</p>
+        <div className="flex w-full flex-col gap-4">
+          {GUIDE_TOPICS.map((g) => (
+            <div key={g.title} className="flex w-full flex-col gap-1">
+              <p className="text-[15px] font-semibold text-deep">{g.title}</p>
+              <p className="text-[13px] text-mute">{g.body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </AppShell>
   );
 }

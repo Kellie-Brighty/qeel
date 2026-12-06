@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { LandingPage } from './landing/LandingPage.js';
+import { Whitepaper } from './landing/Whitepaper.js';
 import { WalletContext, useWalletOnboardingState } from './app/walletState.js';
 import { SignedInContext, useSignedInState } from './app/signedInState.js';
 import { GuardianContext, useGuardianState } from './app/guardianState.js';
@@ -28,7 +29,7 @@ import { Recovery } from './app/screens/Recovery.js';
 import { AddGuardian } from './app/screens/AddGuardian.js';
 import { RestoreChoose, RestoreWords } from './app/screens/Restore.js';
 import { GuardianRequest, RecoveryWaiting, ApproveForFriend, RecoveryAlert } from './app/screens/GuardianFlow.js';
-import { Settings, Security, Notifications, ChangeKey, RemoveWallet } from './app/screens/Settings.js';
+import { Settings, Security, Notifications, ChangeKey, RemoveWallet, Networks, Guides } from './app/screens/Settings.js';
 
 // Single bundle, single SPA: the public landing page and the wallet app
 // share one React tree and one router, so "/" -> "/onboarding" is a client
@@ -57,6 +58,7 @@ export function Root() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/whitepaper" element={<Whitepaper />} />
 
         <Route path="/onboarding" element={<Welcome />} />
         <Route path="/onboarding/secure" element={<Secure />} />
@@ -94,6 +96,8 @@ export function Root() {
         <Route path="/app/settings/notifications" element={<Notifications />} />
         <Route path="/app/settings/change-key" element={<ChangeKey />} />
         <Route path="/app/settings/remove" element={<RemoveWallet />} />
+        <Route path="/app/settings/networks" element={<Networks />} />
+        <Route path="/app/settings/guides" element={<Guides />} />
       </Routes>
     </SendContext.Provider>
     </GuardianContext.Provider>

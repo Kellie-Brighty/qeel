@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: '#seal', label: 'Try the seal' },
   { href: '#recovery', label: 'Recovery' },
   { href: '#faq', label: 'Questions' },
+  { href: '/whitepaper', label: 'Whitepaper' },
 ];
 
 export function Header() {
@@ -29,11 +30,17 @@ export function Header() {
     >
       <b className="font-heading text-[28px] leading-[1.06] text-text">Qeel</b>
       <div className="hidden items-center gap-8 text-[15px] text-biolume lg:flex">
-        {NAV_LINKS.map((link) => (
-          <a key={link.href} href={link.href}>
-            {link.label}
-          </a>
-        ))}
+        {NAV_LINKS.map((link) =>
+          link.href.startsWith('/') ? (
+            <Link key={link.href} to={link.href}>
+              {link.label}
+            </Link>
+          ) : (
+            <a key={link.href} href={link.href}>
+              {link.label}
+            </a>
+          ),
+        )}
         <LaunchAppButton />
       </div>
       <div className="flex items-center gap-4 lg:hidden">
@@ -53,16 +60,27 @@ export function Header() {
           id="mobile-landing-menu"
           className="absolute inset-x-0 top-full z-30 flex flex-col gap-1 border-y border-white/10 bg-abyss/95 px-6 py-4 backdrop-blur-md lg:hidden"
         >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="rounded-xl py-3 text-[16px] font-medium text-biolume transition-colors hover:text-text"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) =>
+            link.href.startsWith('/') ? (
+              <Link
+                key={link.href}
+                to={link.href}
+                onClick={() => setOpen(false)}
+                className="rounded-xl py-3 text-[16px] font-medium text-biolume transition-colors hover:text-text"
+              >
+                {link.label}
+              </Link>
+            ) : (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="rounded-xl py-3 text-[16px] font-medium text-biolume transition-colors hover:text-text"
+              >
+                {link.label}
+              </a>
+            ),
+          )}
         </div>
       ) : null}
     </nav>

@@ -44,5 +44,7 @@ export function explorerTxUrl(chain: ChainName, hash: string): string {
   return `${CHAINS[chain].explorerBase}/tx/${hash}`;
 }
 
-export const API_BASE = 'http://localhost:8787';
+// Overridable via VITE_API_BASE (apps/web/.env.local, untracked) so local
+// dev keeps hitting the local apps/api server without touching this file.
+export const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.useqeel.xyz';
 export const bundlerUrl = (chain: ChainName) => `${API_BASE}/bundler/${chain}`;

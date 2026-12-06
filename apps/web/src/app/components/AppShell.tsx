@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const logout = () => {
     lock();
     reset();
-    navigate('/onboarding/unlock');
+    navigate('/');
   };
 
   return (

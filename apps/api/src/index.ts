@@ -17,9 +17,12 @@ if (Object.keys(chains).length === 0) {
 
 const app = new Hono();
 
-// Read-only market/activity data for the wallet UI — no cookies or auth to
-// protect, so a wide-open CORS policy here just unblocks the browser.
+// The wallet UI calls these directly from the browser — no cookies or auth
+// to protect on either route, so a wide-open CORS policy just unblocks it.
+// (The bundler route's own rate limit, just below, is what actually guards
+// against abuse here, not CORS.)
 app.use('/data/*', cors());
+app.use('/bundler/*', cors());
 
 app.get('/health', (c) => c.json({ ok: true, chains: Object.keys(chains) }));
 

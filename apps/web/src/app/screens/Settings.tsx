@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppShell } from '../components/AppShell.js';
 import { ButtonPrimary, ButtonSecondary } from '../components/Button.js';
+import { ConfirmModal } from '../components/ConfirmModal.js';
 import { ListRow } from '../components/ListRow.js';
 import { CardBody, CardTitle, OnboardingCard } from '../components/OnboardingCard.js';
 import { useSignedIn } from '../signedInState.js';
@@ -14,6 +15,7 @@ export function Settings() {
   const navigate = useNavigate();
   const { lock, seed } = useSignedIn();
   const [copied, setCopied] = useState(false);
+  const [confirmingLock, setConfirmingLock] = useState(false);
 
   // Temporary recovery-debug action: copies the PUBLIC expanded pubkey
   // (never the seed) so a deploy tool can derive the right account address
@@ -50,16 +52,22 @@ export function Settings() {
             <ListRow title="Copy deploy key (debug)" sub="Public key only — not secret" value={copied ? 'Copied' : '›'} />
           </button>
         </div>
-        <ButtonSecondary
-          full
-          onClick={() => {
-            lock();
-            navigate('/onboarding/unlock');
-          }}
-        >
+        <ButtonSecondary full onClick={() => setConfirmingLock(true)}>
           Lock wallet
         </ButtonSecondary>
       </div>
+      {confirmingLock ? (
+        <ConfirmModal
+          title="Lock wallet?"
+          body="You'll need your passphrase to unlock again."
+          confirmLabel="Lock wallet"
+          onConfirm={() => {
+            lock();
+            navigate('/onboarding/unlock');
+          }}
+          onCancel={() => setConfirmingLock(false)}
+        />
+      ) : null}
     </AppShell>
   );
 }

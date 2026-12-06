@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useWallet } from '../walletState.js';
 import { useSignedIn } from '../signedInState.js';
+import { ConfirmModal } from './ConfirmModal.js';
 
 const SIDEBAR_NAV = [
   { to: '/app', label: 'Home' },
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { reset } = useWallet();
   const { lock, isUnlocked } = useSignedIn();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
 
   const logout = () => {
     lock();
@@ -53,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ))}
         <button
           type="button"
-          onClick={logout}
+          onClick={() => setConfirmingLogout(true)}
           className="mt-auto w-full cursor-pointer rounded-xl px-4 py-3 text-left text-[15px] font-semibold text-mute transition-colors hover:bg-chip hover:text-deep"
         >
           Log out
@@ -68,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <button
             type="button"
-            onClick={logout}
+            onClick={() => setConfirmingLogout(true)}
             className="cursor-pointer rounded-full px-3 py-1.5 text-[13px] font-semibold text-mute transition-colors hover:bg-foam hover:text-deep"
           >
             Log out
@@ -106,6 +108,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           </NavLink>
         ))}
       </nav>
+
+      {confirmingLogout ? (
+        <ConfirmModal
+          title="Log out?"
+          body="You'll need your passphrase to unlock again."
+          confirmLabel="Log out"
+          onConfirm={logout}
+          onCancel={() => setConfirmingLogout(false)}
+        />
+      ) : null}
     </div>
   );
 }

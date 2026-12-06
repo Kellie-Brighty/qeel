@@ -12,7 +12,7 @@ import { CHAINS } from '../chains.js';
 export function AssetDetail() {
   const navigate = useNavigate();
   const { address } = useAccountAddress();
-  const { wei } = useNativeBalance(address);
+  const { wei, loading: balanceLoading } = useNativeBalance(address);
   const { transactions, unavailable } = useActivity(address);
 
   return (
@@ -20,7 +20,13 @@ export function AssetDetail() {
       <div className="flex w-full max-w-[560px] flex-col gap-4">
         <p className="font-heading w-full text-[28px] font-bold text-deep">BNB</p>
         <p className="font-heading w-full text-[40px] font-bold text-deep sm:text-[56px]">
-          {address === null ? 'Locked' : Number(formatEther(wei ?? 0n)).toFixed(4)}
+          {address === null
+            ? 'Locked'
+            : balanceLoading
+              ? '...'
+              : wei === null
+                ? 'Error loading balance'
+                : Number(formatEther(wei)).toFixed(4)}
         </p>
         <p className="w-full text-[15px] text-mute">{CHAINS[ACTIVE_CHAIN].displayName}</p>
         <ButtonPrimary full onClick={() => navigate('/app/send')}>Send</ButtonPrimary>

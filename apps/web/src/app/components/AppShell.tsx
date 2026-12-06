@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useWallet } from '../walletState.js';
+import { useSignedIn } from '../signedInState.js';
 
 const SIDEBAR_NAV = [
   { to: '/app', label: 'Home' },
@@ -23,10 +24,12 @@ const MOBILE_TABS = [
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { reset } = useWallet();
+  const { lock } = useSignedIn();
 
   const logout = () => {
+    lock();
     reset();
-    navigate('/');
+    navigate('/onboarding/unlock');
   };
 
   return (

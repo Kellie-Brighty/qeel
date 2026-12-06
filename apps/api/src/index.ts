@@ -1,5 +1,6 @@
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { ConsoleAlertSender } from './alertSender.js';
 import { migrate } from './db.js';
 import { loadChainConfigs, PORT } from './env.js';
@@ -15,6 +16,10 @@ if (Object.keys(chains).length === 0) {
 }
 
 const app = new Hono();
+
+// Read-only market/activity data for the wallet UI — no cookies or auth to
+// protect, so a wide-open CORS policy here just unblocks the browser.
+app.use('/data/*', cors());
 
 app.get('/health', (c) => c.json({ ok: true, chains: Object.keys(chains) }));
 

@@ -14,7 +14,7 @@ import { CHAINS } from '../chains.js';
 export function Home() {
   const navigate = useNavigate();
   const { address } = useAccountAddress();
-  const { wei, usd, loading: balanceLoading } = useNativeBalance(address);
+  const { wei, usd, loading: balanceLoading, error: balanceError } = useNativeBalance(address);
   const { transactions, unavailable } = useActivity(address);
   const { guardians } = useGuardians();
 
@@ -32,6 +32,8 @@ export function Home() {
                 <span className="text-[20px] font-normal text-foam">Unlock your wallet to see your balance.</span>
               ) : balanceLoading ? (
                 'Loading...'
+              ) : balanceError ? (
+                <span className="text-[20px] font-normal text-foam">Couldn't load your balance — {balanceError}</span>
               ) : (
                 `$${(usdValue ?? 0).toFixed(2)}`
               )}
@@ -54,7 +56,15 @@ export function Home() {
                 icon="/app-icons/bnb.svg"
                 title="BNB"
                 sub={CHAINS[ACTIVE_CHAIN].displayName}
-                value={address === null ? 'Locked' : `${Number(formatEther(wei ?? 0n)).toFixed(4)} BNB`}
+                value={
+                  address === null
+                    ? 'Locked'
+                    : balanceLoading
+                      ? '...'
+                      : wei === null
+                        ? 'Error'
+                        : `${Number(formatEther(wei)).toFixed(4)} BNB`
+                }
               />
             </button>
           </div>

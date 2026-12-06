@@ -11,7 +11,7 @@ import { CHAINS } from '../chains.js';
 export function ChooseAsset() {
   const navigate = useNavigate();
   const { address } = useAccountAddress();
-  const { wei } = useNativeBalance(address);
+  const { wei, loading: balanceLoading } = useNativeBalance(address);
 
   return (
     <AppShell>
@@ -23,7 +23,15 @@ export function ChooseAsset() {
               icon="/app-icons/bnb.svg"
               title="BNB"
               sub={CHAINS[ACTIVE_CHAIN].displayName}
-              value={address === null ? 'Locked' : `${Number(formatEther(wei ?? 0n)).toFixed(4)} BNB`}
+              value={
+                address === null
+                  ? 'Locked'
+                  : balanceLoading
+                    ? '...'
+                    : wei === null
+                      ? 'Error'
+                      : `${Number(formatEther(wei)).toFixed(4)} BNB`
+              }
             />
           </button>
         </div>

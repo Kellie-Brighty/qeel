@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type MouseEvent, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 // Pixel values from Figma (EXI6JHGPkywtzvNzGAtcLQ, "L1 Landing"): mobile
@@ -23,6 +23,16 @@ export function Header() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const handleAnchorClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    const target = document.getElementById(href.slice(1));
+    if (!target) return;
+    e.preventDefault();
+    setOpen(false);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    window.history.replaceState(null, '', href);
+  };
+
   return (
     <nav
       aria-label="Primary"
@@ -36,7 +46,7 @@ export function Header() {
               {link.label}
             </Link>
           ) : (
-            <a key={link.href} href={link.href}>
+            <a key={link.href} href={link.href} onClick={(e) => handleAnchorClick(e, link.href)}>
               {link.label}
             </a>
           ),
@@ -74,7 +84,7 @@ export function Header() {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={() => setOpen(false)}
+                onClick={(e) => handleAnchorClick(e, link.href)}
                 className="rounded-xl py-3 text-[16px] font-medium text-biolume transition-colors hover:text-text"
               >
                 {link.label}

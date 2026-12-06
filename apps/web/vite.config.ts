@@ -22,7 +22,14 @@ export default defineConfig({
         theme_color: '#061617',
         background_color: '#061617',
         display: 'standalone',
-        icons: [],
+        icons: [
+          {
+            src: '/app-icons/logo-mark.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
+            purpose: 'any maskable',
+          },
+        ],
       },
     }),
   ],

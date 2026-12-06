@@ -20,7 +20,11 @@ export const CHAINS: Record<ChainName, ChainInfo> = {
   },
   'bsc-mainnet': {
     chainId: 56,
-    rpcUrl: 'https://bsc-dataseed.binance.org',
+    // bsc-dataseed.binance.org's own eth_sendRawTransaction enforces a
+    // 16,777,216 (2^24) per-tx gas cap — this account's first-ever tx
+    // (counterfactual deployment + ML-DSA verification together) needs
+    // ~26.5M, well over that. publicnode doesn't impose this cap.
+    rpcUrl: 'https://bsc-rpc.publicnode.com',
     factoryAddress: '0x6A8C6d192b6D81EbA2635429ebcdD56b85c4d1d3',
     displayName: 'BNB Smart Chain',
     explorerBase: 'https://bscscan.com',

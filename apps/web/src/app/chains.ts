@@ -25,7 +25,9 @@ export const CHAINS: Record<ChainName, ChainInfo> = {
     // (counterfactual deployment + ML-DSA verification together) needs
     // ~26.5M, well over that. publicnode lacks that cap but rate-limits
     // the bundler's rapid binary-search gas-estimation calls instead.
-    rpcUrl: 'https://bsc.publicnode.com',
+    // Overridable via VITE_BNB_MAINNET_RPC_URL (apps/web/.env.local, untracked)
+    // so a real API key never ends up committed to source.
+    rpcUrl: import.meta.env.VITE_BNB_MAINNET_RPC_URL || 'https://bsc.publicnode.com',
     factoryAddress: '0x6A8C6d192b6D81EbA2635429ebcdD56b85c4d1d3',
     displayName: 'BNB Smart Chain',
     explorerBase: 'https://bscscan.com',

@@ -24,7 +24,7 @@ const MOBILE_TABS = [
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { reset } = useWallet();
-  const { lock } = useSignedIn();
+  const { lock, isUnlocked } = useSignedIn();
 
   const logout = () => {
     lock();
@@ -74,6 +74,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             Log out
           </button>
         </div>
+        {!isUnlocked ? (
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl bg-foam px-5 py-3.5">
+            <p className="text-[14px] font-semibold text-deep">Wallet locked</p>
+            <button
+              type="button"
+              onClick={() => navigate('/onboarding/unlock')}
+              className="cursor-pointer rounded-full bg-chip px-4 py-1.5 text-[13px] font-semibold text-kelp"
+            >
+              Unlock
+            </button>
+          </div>
+        ) : null}
         {children}
       </main>
 

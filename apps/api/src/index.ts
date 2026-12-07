@@ -17,6 +17,12 @@ if (Object.keys(chains).length === 0) {
 
 const app = new Hono();
 
+app.use('*', async (c, next) => {
+  await next();
+  c.header('X-Content-Type-Options', 'nosniff');
+  c.header('X-Frame-Options', 'DENY');
+});
+
 // The wallet UI calls these directly from the browser — no cookies or auth
 // to protect on either route, so a wide-open CORS policy just unblocks it.
 // (The bundler route's own rate limit, just below, is what actually guards

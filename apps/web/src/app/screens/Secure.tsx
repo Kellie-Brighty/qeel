@@ -15,9 +15,15 @@ export function Secure() {
   const [confirm, setConfirm] = useState('');
   const [touched, setTouched] = useState(false);
 
-  const tooShort = value.length < 8;
+  const tooShort = value.length < 10;
+  // Catches the weak passphrases that slip past a length check — single
+  // repeated char, pure digits, or straight keyboard/alphabet runs. Not
+  // exhaustive, just cheap insurance given PBKDF2 (not Argon2id) is what
+  // stands between an offline attacker and the seed if the encrypted vault
+  // is ever extracted from the device.
+  const isWeak = /^(.)\1*$/.test(value) || /^\d+$/.test(value) || /^(?:abc|123|qwerty|password|passphrase)/i.test(value);
   const mismatch = confirm.length > 0 && value !== confirm;
-  const canSubmit = !tooShort && value === confirm;
+  const canSubmit = !tooShort && !isWeak && value === confirm;
 
   function onSubmit() {
     setTouched(true);
@@ -39,7 +45,7 @@ export function Secure() {
       </div>
       <input
         type="password"
-        placeholder="Passphrase (8+ characters)"
+        placeholder="Passphrase (10+ characters)"
         className="w-full rounded-[22px] bg-foam px-5 py-4 text-[15px] text-deep outline-none"
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -51,8 +57,11 @@ export function Secure() {
         value={confirm}
         onChange={(e) => setConfirm(e.target.value)}
       />
-      {touched && tooShort ? <p className="w-full text-[13px] text-[#a8321f]">At least 8 characters.</p> : null}
-      {touched && !tooShort && mismatch ? (
+      {touched && tooShort ? <p className="w-full text-[13px] text-[#a8321f]">At least 10 characters.</p> : null}
+      {touched && !tooShort && isWeak ? (
+        <p className="w-full text-[13px] text-[#a8321f]">Too easy to guess — avoid repeats, digits-only, or common words.</p>
+      ) : null}
+      {touched && !tooShort && !isWeak && mismatch ? (
         <p className="w-full text-[13px] text-[#a8321f]">Passphrases don't match.</p>
       ) : null}
       <ButtonPrimary full onClick={onSubmit}>

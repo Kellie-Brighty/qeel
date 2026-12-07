@@ -39,9 +39,15 @@ export function useNativeBalance(address: Address | null, chain: ChainName = ACT
     }
     let cancelled = false;
     setState((s) => ({ ...s, loading: true, error: null }));
+    // Tags which call failed and surfaces the real TypeError name (e.g.
+    // "Load failed" alone is WebKit's generic fetch-rejection message and
+    // hides the actual cause) so the on-screen error is diagnosable without
+    // a device's dev tools.
+    const describe = (label: string) => (err: unknown) =>
+      Promise.reject(new Error(`${label} (${API_BASE}): ${err instanceof Error ? `${err.name}: ${err.message}` : String(err)}`));
     Promise.all([
-      fetch(`${API_BASE}/data/balance/${chain}/${address}`).then((r) => r.json()),
-      fetch(`${API_BASE}/data/price/${chain}`).then((r) => r.json()),
+      fetch(`${API_BASE}/data/balance/${chain}/${address}`).then((r) => r.json()).catch(describe('balance')),
+      fetch(`${API_BASE}/data/price/${chain}`).then((r) => r.json()).catch(describe('price')),
     ])
       .then(([balanceRes, priceRes]) => {
         if (cancelled) return;
